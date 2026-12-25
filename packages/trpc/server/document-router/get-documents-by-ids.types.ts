@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZDocumentManySchema } from '@documenso/lib/types/document';
 import { z } from 'zod';
 
@@ -16,7 +17,7 @@ export const getDocumentsByIdsMeta: TrpcRouteMeta = {
 };
 
 export const ZGetDocumentsByIdsRequestSchema = z.object({
-  documentIds: z.array(z.number()).min(1),
+  documentIds: z.array(z.number()).min(1).max(REQUEST_ARRAY_LIMITS.ids),
 });
 
 export const ZGetDocumentsByIdsResponseSchema = z.object({

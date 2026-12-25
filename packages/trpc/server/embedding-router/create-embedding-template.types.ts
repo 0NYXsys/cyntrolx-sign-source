@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';
 import {
   ZDocumentMetaDateFormatSchema,
@@ -28,27 +29,30 @@ import { ZDocumentTitleSchema } from '../document-router/schema';
 export const ZCreateEmbeddingTemplateRequestSchema = z.object({
   title: ZDocumentTitleSchema,
   documentDataId: z.string(),
-  recipients: z.array(
-    z.object({
-      email: ZRecipientEmailSchema,
-      name: z.string(),
-      role: z.nativeEnum(RecipientRole),
-      signingOrder: ZRecipientSigningOrderSchema.optional(),
-      // We have an any cast so any changes here you need to update it in the embeding document edit page
-      // Search: "map<any>" to find it
-      fields: ZFieldAndMetaSchema.and(
-        z.object({
-          pageNumber: ZFieldPageNumberSchema,
-          pageX: ZFieldPageXSchema,
-          pageY: ZFieldPageYSchema,
-          width: ZFieldWidthSchema,
-          height: ZFieldHeightSchema,
-        }),
-      )
-        .array()
-        .optional(),
-    }),
-  ),
+  recipients: z
+    .array(
+      z.object({
+        email: ZRecipientEmailSchema,
+        name: z.string(),
+        role: z.nativeEnum(RecipientRole),
+        signingOrder: ZRecipientSigningOrderSchema.optional(),
+        // We have an any cast so any changes here you need to update it in the embeding document edit page
+        // Search: "map<any>" to find it
+        fields: ZFieldAndMetaSchema.and(
+          z.object({
+            pageNumber: ZFieldPageNumberSchema,
+            pageX: ZFieldPageXSchema,
+            pageY: ZFieldPageYSchema,
+            width: ZFieldWidthSchema,
+            height: ZFieldHeightSchema,
+          }),
+        )
+          .array()
+          .max(REQUEST_ARRAY_LIMITS.items)
+          .optional(),
+      }),
+    )
+    .max(REQUEST_ARRAY_LIMITS.items),
   meta: z
     .object({
       subject: ZDocumentMetaSubjectSchema.optional(),

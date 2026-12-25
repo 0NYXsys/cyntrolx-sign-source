@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZFieldSchema } from '@documenso/lib/types/field';
 import { ZFieldAndMetaSchema } from '@documenso/lib/types/field-meta';
 import { z } from 'zod';
@@ -38,7 +39,7 @@ const ZUpdateFieldSchema = ZUpdateFieldBaseSchema.and(ZCoordinatePositionSchema.
 
 export const ZUpdateEnvelopeFieldsRequestSchema = z.object({
   envelopeId: z.string(),
-  data: ZUpdateFieldSchema.array(),
+  data: ZUpdateFieldSchema.array().max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZUpdateEnvelopeFieldsResponseSchema = z.object({

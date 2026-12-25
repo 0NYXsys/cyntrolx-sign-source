@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { TeamMemberRole } from '@documenso/prisma/generated/types';
 import { z } from 'zod';
 
@@ -11,6 +12,7 @@ export const ZCreateTeamMembersRequestSchema = z.object({
       }),
     )
     .min(1)
+    .max(REQUEST_ARRAY_LIMITS.items)
     .superRefine((items, ctx) => {
       const seen = new Map<string, number>();
 

@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@documenso/lib/types/document-auth';
 import { ZDocumentMetaUpdateSchema } from '@documenso/lib/types/document-meta';
 import { ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
@@ -24,8 +25,8 @@ export const ZUpdateEmbeddingEnvelopePayloadSchema = z.object({
     title: ZDocumentTitleSchema.optional(),
     externalId: ZDocumentExternalIdSchema.nullish(),
     visibility: ZDocumentVisibilitySchema.optional(),
-    globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional(),
-    globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional(),
+    globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).optional(),
+    globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).optional(),
     folderId: z.string().nullish(),
 
     /**
@@ -51,6 +52,7 @@ export const ZUpdateEmbeddingEnvelopePayloadSchema = z.object({
         path: ['imageIndex'],
       })
       .array()
+      .max(REQUEST_ARRAY_LIMITS.items)
       .refine((contents) => unique(contents.map((content) => content.id)).length === contents.length, {
         message: 'Content IDs must be unique, no duplicate values allowed',
       })
@@ -93,7 +95,8 @@ export const ZUpdateEmbeddingEnvelopePayloadSchema = z.object({
         message: 'Cannot provide both index and replaceFileIndex on the same envelope item',
         path: ['replaceFileIndex'],
       })
-      .array(),
+      .array()
+      .max(REQUEST_ARRAY_LIMITS.items),
 
     /**
      * This is a set command.
@@ -109,8 +112,12 @@ export const ZUpdateEmbeddingEnvelopePayloadSchema = z.object({
           height: ZClampedFieldHeightSchema,
           envelopeItemId: z.string(),
         }),
-      ).array(),
-    }).array(),
+      )
+        .array()
+        .max(REQUEST_ARRAY_LIMITS.items),
+    })
+      .array()
+      .max(REQUEST_ARRAY_LIMITS.items),
 
     /**
      * The list of attachments for the envelope.
@@ -126,7 +133,8 @@ export const ZUpdateEmbeddingEnvelopePayloadSchema = z.object({
       .extend({
         id: z.string().optional(),
       })
-      .array(),
+      .array()
+      .max(REQUEST_ARRAY_LIMITS.items),
   }),
 
   meta: ZDocumentMetaUpdateSchema.optional(),

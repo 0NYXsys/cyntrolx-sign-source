@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
 import { z } from 'zod';
 import { zfd } from 'zod-form-data';
@@ -26,6 +27,7 @@ export const ZCreateEmbeddingEnvelopePayloadSchema = ZCreateEnvelopePayloadSchem
         .optional(),
     })
     .array()
+    .max(REQUEST_ARRAY_LIMITS.items)
     .optional(),
 });
 

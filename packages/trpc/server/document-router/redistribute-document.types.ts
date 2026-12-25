@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { z } from 'zod';
 
 import { ZSuccessResponseSchema } from '../schema';
@@ -17,7 +18,11 @@ export const redistributeDocumentMeta: TrpcRouteMeta = {
 
 export const ZRedistributeDocumentRequestSchema = z.object({
   documentId: z.number(),
-  recipients: z.array(z.number()).min(1).describe('The IDs of the recipients to redistribute the document to.'),
+  recipients: z
+    .array(z.number())
+    .min(1)
+    .max(REQUEST_ARRAY_LIMITS.items)
+    .describe('The IDs of the recipients to redistribute the document to.'),
 });
 
 export const ZRedistributeDocumentResponseSchema = ZSuccessResponseSchema;

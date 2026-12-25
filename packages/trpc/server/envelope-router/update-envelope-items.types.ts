@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import EnvelopeItemSchema from '@documenso/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
 import { z } from 'zod';
 
@@ -23,7 +24,8 @@ export const ZUpdateEnvelopeItemsRequestSchema = z.object({
       title: ZDocumentTitleSchema.optional(),
     })
     .array()
-    .min(1),
+    .min(1)
+    .max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZUpdateEnvelopeItemsResponseSchema = z.object({

@@ -1,6 +1,7 @@
 import { extendZodWithOpenApi } from '@anatine/zod-openapi';
 import { DATE_FORMATS, DEFAULT_DOCUMENT_DATE_FORMAT } from '@documenso/lib/constants/date-formats';
 import { SUPPORTED_LANGUAGE_CODES } from '@documenso/lib/constants/i18n';
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from '@documenso/lib/constants/time-zones';
 import { ZUrlSchema } from '@documenso/lib/schemas/common';
 import {
@@ -101,7 +102,7 @@ export const ZSendDocumentForSigningMutationSchema = z
 export type TSendDocumentForSigningMutationSchema = typeof ZSendDocumentForSigningMutationSchema;
 
 export const ZResendDocumentForSigningMutationSchema = z.object({
-  recipients: z.array(z.number()),
+  recipients: z.array(z.number()).max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export type TResendDocumentForSigningMutationSchema = z.infer<typeof ZResendDocumentForSigningMutationSchema>;
@@ -141,14 +142,16 @@ export const ZCreateDocumentMutationSchema = z.object({
       'The ID of the folder to create the document in. If not provided, the document will be created in the root folder.',
     )
     .optional(),
-  recipients: z.array(
-    z.object({
-      name: z.string().min(1),
-      email: zEmail().min(1),
-      role: z.nativeEnum(RecipientRole).optional().default(RecipientRole.SIGNER),
-      signingOrder: ZRecipientSigningOrderSchema.nullish(),
-    }),
-  ),
+  recipients: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        email: zEmail().min(1),
+        role: z.nativeEnum(RecipientRole).optional().default(RecipientRole.SIGNER),
+        signingOrder: ZRecipientSigningOrderSchema.nullish(),
+      }),
+    )
+    .max(REQUEST_ARRAY_LIMITS.items),
   meta: z
     .object({
       subject: z.string(),
@@ -180,12 +183,18 @@ export const ZCreateDocumentMutationSchema = z.object({
   authOptions: z
     .object({
       globalAccessAuth: z
-        .union([ZDocumentAccessAuthTypesSchema, z.array(ZDocumentAccessAuthTypesSchema)])
+        .union([
+          ZDocumentAccessAuthTypesSchema,
+          z.array(ZDocumentAccessAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues),
+        ])
         .transform((val) => (Array.isArray(val) ? val : [val]))
         .optional()
         .default([]),
       globalActionAuth: z
-        .union([ZDocumentActionAuthTypesSchema, z.array(ZDocumentActionAuthTypesSchema)])
+        .union([
+          ZDocumentActionAuthTypesSchema,
+          z.array(ZDocumentActionAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues),
+        ])
         .transform((val) => (Array.isArray(val) ? val : [val]))
         .optional()
         .default([]),
@@ -203,6 +212,7 @@ export const ZCreateDocumentMutationSchema = z.object({
         type: ZEnvelopeAttachmentTypeSchema.optional().default('link'),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.attachments)
     .optional(),
 });
 
@@ -231,14 +241,16 @@ export type TCreateDocumentMutationResponseSchema = z.infer<typeof ZCreateDocume
 export const ZCreateDocumentFromTemplateMutationSchema = z.object({
   title: z.string().min(1),
   externalId: z.string().nullish(),
-  recipients: z.array(
-    z.object({
-      name: z.string().min(1),
-      email: zEmail().min(1),
-      role: z.nativeEnum(RecipientRole).optional().default(RecipientRole.SIGNER),
-      signingOrder: ZRecipientSigningOrderSchema.nullish(),
-    }),
-  ),
+  recipients: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        email: zEmail().min(1),
+        role: z.nativeEnum(RecipientRole).optional().default(RecipientRole.SIGNER),
+        signingOrder: ZRecipientSigningOrderSchema.nullish(),
+      }),
+    )
+    .max(REQUEST_ARRAY_LIMITS.items),
   meta: z
     .object({
       subject: z.string(),
@@ -255,12 +267,18 @@ export const ZCreateDocumentFromTemplateMutationSchema = z.object({
   authOptions: z
     .object({
       globalAccessAuth: z
-        .union([ZDocumentAccessAuthTypesSchema, z.array(ZDocumentAccessAuthTypesSchema)])
+        .union([
+          ZDocumentAccessAuthTypesSchema,
+          z.array(ZDocumentAccessAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues),
+        ])
         .transform((val) => (Array.isArray(val) ? val : [val]))
         .optional()
         .default([]),
       globalActionAuth: z
-        .union([ZDocumentActionAuthTypesSchema, z.array(ZDocumentActionAuthTypesSchema)])
+        .union([
+          ZDocumentActionAuthTypesSchema,
+          z.array(ZDocumentActionAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues),
+        ])
         .transform((val) => (Array.isArray(val) ? val : [val]))
         .optional()
         .default([]),
@@ -275,6 +293,7 @@ export const ZCreateDocumentFromTemplateMutationSchema = z.object({
         type: ZEnvelopeAttachmentTypeSchema.optional().default('link'),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.attachments)
     .optional(),
 });
 
@@ -319,6 +338,7 @@ export const ZGenerateDocumentFromTemplateMutationSchema = z.object({
         signingOrder: ZRecipientSigningOrderSchema.optional(),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.items)
     .refine(
       (schema) => {
         const ids = schema.map((signer) => signer.id);
@@ -348,19 +368,25 @@ export const ZGenerateDocumentFromTemplateMutationSchema = z.object({
   authOptions: z
     .object({
       globalAccessAuth: z
-        .union([ZDocumentAccessAuthTypesSchema, z.array(ZDocumentAccessAuthTypesSchema)])
+        .union([
+          ZDocumentAccessAuthTypesSchema,
+          z.array(ZDocumentAccessAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues),
+        ])
         .transform((val) => (Array.isArray(val) ? val : [val]))
         .optional()
         .default([]),
       globalActionAuth: z
-        .union([ZDocumentActionAuthTypesSchema, z.array(ZDocumentActionAuthTypesSchema)])
+        .union([
+          ZDocumentActionAuthTypesSchema,
+          z.array(ZDocumentActionAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues),
+        ])
         .transform((val) => (Array.isArray(val) ? val : [val]))
         .optional()
         .default([]),
     })
     .optional(),
   formValues: z.record(z.string(), z.union([z.string(), z.boolean(), z.number()])).optional(),
-  prefillFields: z.array(ZFieldMetaPrefillFieldsSchema).optional(),
+  prefillFields: z.array(ZFieldMetaPrefillFieldsSchema).max(REQUEST_ARRAY_LIMITS.items).optional(),
 });
 
 export type TGenerateDocumentFromTemplateMutationSchema = z.infer<typeof ZGenerateDocumentFromTemplateMutationSchema>;
@@ -394,7 +420,10 @@ export const ZCreateRecipientMutationSchema = z.object({
   authOptions: z
     .object({
       actionAuth: z
-        .union([ZRecipientActionAuthTypesSchema, z.array(ZRecipientActionAuthTypesSchema)])
+        .union([
+          ZRecipientActionAuthTypesSchema,
+          z.array(ZRecipientActionAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues),
+        ])
         .transform((val) => (Array.isArray(val) ? val : [val]))
         .optional()
         .default([]),
@@ -454,7 +483,10 @@ const ZCreateFieldSchema = z.object({
   fieldMeta: ZFieldMetaSchema.openapi({}),
 });
 
-export const ZCreateFieldMutationSchema = z.union([ZCreateFieldSchema, z.array(ZCreateFieldSchema).min(1)]);
+export const ZCreateFieldMutationSchema = z.union([
+  ZCreateFieldSchema,
+  z.array(ZCreateFieldSchema).min(1).max(REQUEST_ARRAY_LIMITS.items),
+]);
 
 export type TCreateFieldMutationSchema = z.infer<typeof ZCreateFieldMutationSchema>;
 

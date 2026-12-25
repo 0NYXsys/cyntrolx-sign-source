@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZTemplateManySchema } from '@documenso/lib/types/template';
 import { z } from 'zod';
 
@@ -16,7 +17,7 @@ export const getTemplatesByIdsMeta: TrpcRouteMeta = {
 };
 
 export const ZGetTemplatesByIdsRequestSchema = z.object({
-  templateIds: z.array(z.number()).min(1),
+  templateIds: z.array(z.number()).min(1).max(REQUEST_ARRAY_LIMITS.ids),
 });
 
 export const ZGetTemplatesByIdsResponseSchema = z.object({

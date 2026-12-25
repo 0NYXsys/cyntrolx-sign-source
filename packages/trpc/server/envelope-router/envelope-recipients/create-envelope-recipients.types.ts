@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZRecipientAccessAuthTypesSchema, ZRecipientActionAuthTypesSchema } from '@documenso/lib/types/document-auth';
 import {
   ZEnvelopeRecipientLiteSchema,
@@ -24,13 +25,13 @@ export const ZCreateEnvelopeRecipientSchema = z.object({
   name: z.string().max(255),
   role: z.nativeEnum(RecipientRole),
   signingOrder: ZRecipientSigningOrderSchema.optional(),
-  accessAuth: z.array(ZRecipientAccessAuthTypesSchema).default([]).optional(),
-  actionAuth: z.array(ZRecipientActionAuthTypesSchema).default([]).optional(),
+  accessAuth: z.array(ZRecipientAccessAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).default([]).optional(),
+  actionAuth: z.array(ZRecipientActionAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).default([]).optional(),
 });
 
 export const ZCreateEnvelopeRecipientsRequestSchema = z.object({
   envelopeId: z.string(),
-  data: ZCreateEnvelopeRecipientSchema.array(),
+  data: ZCreateEnvelopeRecipientSchema.array().max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZCreateEnvelopeRecipientsResponseSchema = z.object({

@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import {
   ZClampedFieldHeightSchema,
   ZClampedFieldPositionXSchema,
@@ -78,7 +79,7 @@ const ZCreateFieldSchema = z.union([
 
 export const ZCreateEnvelopeFieldsRequestSchema = z.object({
   envelopeId: z.string(),
-  data: ZCreateFieldSchema.array(),
+  data: ZCreateFieldSchema.array().max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZCreateEnvelopeFieldsResponseSchema = z.object({

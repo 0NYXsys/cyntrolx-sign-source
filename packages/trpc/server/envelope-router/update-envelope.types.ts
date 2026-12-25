@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@documenso/lib/types/document-auth';
 import { ZDocumentMetaUpdateSchema } from '@documenso/lib/types/document-meta';
 import { ZEnvelopeLiteSchema } from '@documenso/lib/types/envelope';
@@ -26,10 +27,12 @@ export const ZUpdateEnvelopeRequestSchema = z.object({
       visibility: ZDocumentVisibilitySchema.optional(),
       globalAccessAuth: z
         .array(ZDocumentAccessAuthTypesSchema)
+        .max(REQUEST_ARRAY_LIMITS.enumValues)
         .describe('The authentication methods required to access the envelope.')
         .optional(),
       globalActionAuth: z
         .array(ZDocumentActionAuthTypesSchema)
+        .max(REQUEST_ARRAY_LIMITS.enumValues)
         .describe('The authentication methods required to sign the envelope.')
         .optional(),
       folderId: z.string().describe('The ID of the folder containing the envelope.').nullish(),

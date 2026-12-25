@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@documenso/lib/types/search-params';
 import { TeamGroupSchema } from '@documenso/prisma/generated/zod/modelSchema/TeamGroupSchema';
 import { OrganisationGroupType, OrganisationMemberRole } from '@prisma/client';
@@ -16,8 +17,8 @@ import { z } from 'zod';
 export const ZFindTeamGroupsRequestSchema = ZFindSearchParamsSchema.extend({
   teamId: z.number(),
   teamGroupId: z.string().optional(),
-  organisationRoles: z.nativeEnum(OrganisationMemberRole).array().optional(),
-  types: z.nativeEnum(OrganisationGroupType).array().optional(),
+  organisationRoles: z.nativeEnum(OrganisationMemberRole).array().max(REQUEST_ARRAY_LIMITS.enumValues).optional(),
+  types: z.nativeEnum(OrganisationGroupType).array().max(REQUEST_ARRAY_LIMITS.enumValues).optional(),
 });
 
 export const ZFindTeamGroupsResponseSchema = ZFindResultResponse.extend({

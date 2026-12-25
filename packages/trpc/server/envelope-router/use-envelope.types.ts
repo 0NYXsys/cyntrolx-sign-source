@@ -1,4 +1,5 @@
 import { ZEnvelopeExpirationPeriod } from '@documenso/lib/constants/envelope-expiration';
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';
 import { ZDocumentFormValuesSchema } from '@documenso/lib/types/document-form-values';
 import {
@@ -47,6 +48,7 @@ export const ZUseEnvelopePayloadSchema = z.object({
         signingOrder: ZRecipientSigningOrderSchema.optional(),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.items)
     .describe('The information of the recipients to create the document with.')
     .optional(),
   distributeDocument: z
@@ -73,6 +75,7 @@ export const ZUseEnvelopePayloadSchema = z.object({
           .describe('The envelope item ID from the template to replace with the uploaded file.'),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.items)
     .describe('Map uploaded files to specific envelope items in the template. If not provided, files will be ignored.')
     .optional(),
   folderId: z
@@ -83,6 +86,7 @@ export const ZUseEnvelopePayloadSchema = z.object({
     .optional(),
   prefillFields: z
     .array(ZFieldMetaPrefillFieldsSchema)
+    .max(REQUEST_ARRAY_LIMITS.items)
     .describe(
       'The fields to prefill on the document before sending it out. Useful when you want to create a document from an existing template and pre-fill the fields with specific values.',
     )
@@ -114,6 +118,7 @@ export const ZUseEnvelopePayloadSchema = z.object({
         type: ZEnvelopeAttachmentTypeSchema.optional().default('link'),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.attachments)
     .optional(),
 
   formValues: ZDocumentFormValuesSchema.optional(),

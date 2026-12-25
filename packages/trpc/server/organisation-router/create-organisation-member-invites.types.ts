@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { zEmail } from '@documenso/lib/utils/zod';
 import { OrganisationMemberRole } from '@prisma/client';
 import { z } from 'zod';
@@ -22,6 +23,7 @@ export const ZCreateOrganisationMemberInvitesRequestSchema = z.object({
       }),
     )
     .min(1)
+    .max(REQUEST_ARRAY_LIMITS.items)
     .refine(
       (invitations) => {
         const emails = invitations

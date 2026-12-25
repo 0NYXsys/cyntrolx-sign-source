@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { isTemplateRecipientEmailPlaceholder } from '@documenso/lib/constants/template';
 import {
   ZRecipientAccessAuthSchema,
@@ -28,8 +29,8 @@ export const ZCreateRecipientSchema = z.object({
   name: z.string().max(255),
   role: z.nativeEnum(RecipientRole),
   signingOrder: ZRecipientSigningOrderSchema.optional(),
-  accessAuth: z.array(ZRecipientAccessAuthTypesSchema).default([]).optional(),
-  actionAuth: z.array(ZRecipientActionAuthTypesSchema).default([]).optional(),
+  accessAuth: z.array(ZRecipientAccessAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).default([]).optional(),
+  actionAuth: z.array(ZRecipientActionAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).default([]).optional(),
 });
 
 export const ZUpdateRecipientSchema = z.object({
@@ -38,8 +39,8 @@ export const ZUpdateRecipientSchema = z.object({
   name: z.string().max(255).optional(),
   role: z.nativeEnum(RecipientRole).optional(),
   signingOrder: ZRecipientSigningOrderSchema.optional(),
-  accessAuth: z.array(ZRecipientAccessAuthTypesSchema).default([]).optional(),
-  actionAuth: z.array(ZRecipientActionAuthTypesSchema).default([]).optional(),
+  accessAuth: z.array(ZRecipientAccessAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).default([]).optional(),
+  actionAuth: z.array(ZRecipientActionAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).default([]).optional(),
 });
 
 export const ZCreateDocumentRecipientRequestSchema = z.object({
@@ -51,7 +52,7 @@ export const ZCreateDocumentRecipientResponseSchema = ZRecipientLiteSchema;
 
 export const ZCreateDocumentRecipientsRequestSchema = z.object({
   documentId: z.number(),
-  recipients: z.array(ZCreateRecipientSchema),
+  recipients: z.array(ZCreateRecipientSchema).max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZCreateDocumentRecipientsResponseSchema = z.object({
@@ -67,7 +68,7 @@ export const ZUpdateDocumentRecipientResponseSchema = ZRecipientSchema;
 
 export const ZUpdateDocumentRecipientsRequestSchema = z.object({
   documentId: z.number(),
-  recipients: z.array(ZUpdateRecipientSchema),
+  recipients: z.array(ZUpdateRecipientSchema).max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZUpdateDocumentRecipientsResponseSchema = z.object({
@@ -80,16 +81,22 @@ export const ZDeleteDocumentRecipientRequestSchema = z.object({
 
 export const ZSetDocumentRecipientsRequestSchema = z.object({
   documentId: z.number(),
-  recipients: z.array(
-    z.object({
-      id: z.number().optional(),
-      email: zEmail().toLowerCase().min(1).max(254),
-      name: z.string().max(255),
-      role: z.nativeEnum(RecipientRole),
-      signingOrder: ZRecipientSigningOrderSchema.optional(),
-      actionAuth: z.array(ZRecipientActionAuthTypesSchema).optional().default([]),
-    }),
-  ),
+  recipients: z
+    .array(
+      z.object({
+        id: z.number().optional(),
+        email: zEmail().toLowerCase().min(1).max(254),
+        name: z.string().max(255),
+        role: z.nativeEnum(RecipientRole),
+        signingOrder: ZRecipientSigningOrderSchema.optional(),
+        actionAuth: z
+          .array(ZRecipientActionAuthTypesSchema)
+          .max(REQUEST_ARRAY_LIMITS.enumValues)
+          .optional()
+          .default([]),
+      }),
+    )
+    .max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZSetDocumentRecipientsResponseSchema = z.object({
@@ -105,7 +112,7 @@ export const ZCreateTemplateRecipientResponseSchema = ZRecipientLiteSchema;
 
 export const ZCreateTemplateRecipientsRequestSchema = z.object({
   templateId: z.number(),
-  recipients: z.array(ZCreateRecipientSchema),
+  recipients: z.array(ZCreateRecipientSchema).max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZCreateTemplateRecipientsResponseSchema = z.object({
@@ -121,7 +128,7 @@ export const ZUpdateTemplateRecipientResponseSchema = ZRecipientSchema;
 
 export const ZUpdateTemplateRecipientsRequestSchema = z.object({
   templateId: z.number(),
-  recipients: z.array(ZUpdateRecipientSchema),
+  recipients: z.array(ZUpdateRecipientSchema).max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZUpdateTemplateRecipientsResponseSchema = z.object({
@@ -134,24 +141,30 @@ export const ZDeleteTemplateRecipientRequestSchema = z.object({
 
 export const ZSetTemplateRecipientsRequestSchema = z.object({
   templateId: z.number(),
-  recipients: z.array(
-    z.object({
-      id: z.number().optional(),
-      email: z
-        .string()
-        .toLowerCase()
-        .refine(
-          (email) => {
-            return isTemplateRecipientEmailPlaceholder(email) || zEmail().safeParse(email).success;
-          },
-          { message: 'Please enter a valid email address' },
-        ),
-      name: z.string(),
-      role: z.nativeEnum(RecipientRole),
-      signingOrder: ZRecipientSigningOrderSchema.optional(),
-      actionAuth: z.array(ZRecipientActionAuthTypesSchema).optional().default([]),
-    }),
-  ),
+  recipients: z
+    .array(
+      z.object({
+        id: z.number().optional(),
+        email: z
+          .string()
+          .toLowerCase()
+          .refine(
+            (email) => {
+              return isTemplateRecipientEmailPlaceholder(email) || zEmail().safeParse(email).success;
+            },
+            { message: 'Please enter a valid email address' },
+          ),
+        name: z.string(),
+        role: z.nativeEnum(RecipientRole),
+        signingOrder: ZRecipientSigningOrderSchema.optional(),
+        actionAuth: z
+          .array(ZRecipientActionAuthTypesSchema)
+          .max(REQUEST_ARRAY_LIMITS.enumValues)
+          .optional()
+          .default([]),
+      }),
+    )
+    .max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZSetTemplateRecipientsResponseSchema = z.object({

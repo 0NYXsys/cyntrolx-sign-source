@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@documenso/lib/types/search-params';
 import { OrganisationGroupSchema } from '@documenso/prisma/generated/zod/modelSchema/OrganisationGroupSchema';
 import { OrganisationGroupType, OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
@@ -16,8 +17,8 @@ import { z } from 'zod';
 export const ZFindOrganisationGroupsRequestSchema = ZFindSearchParamsSchema.extend({
   organisationId: z.string(),
   organisationGroupId: z.string().optional(),
-  organisationRoles: z.nativeEnum(OrganisationMemberRole).array().optional(),
-  types: z.nativeEnum(OrganisationGroupType).array().optional(),
+  organisationRoles: z.nativeEnum(OrganisationMemberRole).array().max(REQUEST_ARRAY_LIMITS.enumValues).optional(),
+  types: z.nativeEnum(OrganisationGroupType).array().max(REQUEST_ARRAY_LIMITS.enumValues).optional(),
   /**
    * Exclude organisation groups that are already attached to the given team.
    * Useful for "add groups to team" pickers so that groups already on the

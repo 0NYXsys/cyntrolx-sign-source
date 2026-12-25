@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZRecipientActionAuthSchema } from '@documenso/lib/types/document-auth';
 import {
   ZFieldHeightSchema,
@@ -42,7 +43,7 @@ export const ZCreateDocumentFieldResponseSchema = ZFieldSchema;
 
 export const ZCreateDocumentFieldsRequestSchema = z.object({
   documentId: z.number(),
-  fields: ZCreateFieldSchema.array(),
+  fields: ZCreateFieldSchema.array().max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZCreateDocumentFieldsResponseSchema = z.object({
@@ -58,7 +59,7 @@ export const ZUpdateDocumentFieldResponseSchema = ZFieldSchema;
 
 export const ZUpdateDocumentFieldsRequestSchema = z.object({
   documentId: z.number(),
-  fields: ZUpdateFieldSchema.array(),
+  fields: ZUpdateFieldSchema.array().max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZUpdateDocumentFieldsResponseSchema = z.object({
@@ -78,7 +79,7 @@ export const ZCreateTemplateFieldResponseSchema = ZFieldSchema;
 
 export const ZCreateTemplateFieldsRequestSchema = z.object({
   templateId: z.number(),
-  fields: ZCreateFieldSchema.array(),
+  fields: ZCreateFieldSchema.array().max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZCreateTemplateFieldsResponseSchema = z.object({
@@ -92,7 +93,7 @@ export const ZUpdateTemplateFieldRequestSchema = z.object({
 
 export const ZUpdateTemplateFieldsRequestSchema = z.object({
   templateId: z.number(),
-  fields: ZUpdateFieldSchema.array(),
+  fields: ZUpdateFieldSchema.array().max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZUpdateTemplateFieldsResponseSchema = z.object({
@@ -107,20 +108,22 @@ export const ZDeleteTemplateFieldRequestSchema = z.object({
 
 export const ZSetDocumentFieldsRequestSchema = z.object({
   documentId: z.number(),
-  fields: z.array(
-    z.object({
-      id: z.number().optional(),
-      type: z.nativeEnum(FieldType),
-      recipientId: z.number().min(1),
-      envelopeItemId: z.string(),
-      pageNumber: z.number().min(1),
-      pageX: z.number().min(0),
-      pageY: z.number().min(0),
-      pageWidth: z.number().min(0),
-      pageHeight: z.number().min(0),
-      fieldMeta: ZFieldMetaSchema,
-    }),
-  ),
+  fields: z
+    .array(
+      z.object({
+        id: z.number().optional(),
+        type: z.nativeEnum(FieldType),
+        recipientId: z.number().min(1),
+        envelopeItemId: z.string(),
+        pageNumber: z.number().min(1),
+        pageX: z.number().min(0),
+        pageY: z.number().min(0),
+        pageWidth: z.number().min(0),
+        pageHeight: z.number().min(0),
+        fieldMeta: ZFieldMetaSchema,
+      }),
+    )
+    .max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZSetDocumentFieldsResponseSchema = z.object({
@@ -129,20 +132,22 @@ export const ZSetDocumentFieldsResponseSchema = z.object({
 
 export const ZSetFieldsForTemplateRequestSchema = z.object({
   templateId: z.number(),
-  fields: z.array(
-    z.object({
-      id: z.number().optional(),
-      type: z.nativeEnum(FieldType),
-      recipientId: z.number().min(1),
-      envelopeItemId: z.string(),
-      pageNumber: z.number().min(1),
-      pageX: z.number().min(0),
-      pageY: z.number().min(0),
-      pageWidth: z.number().min(0),
-      pageHeight: z.number().min(0),
-      fieldMeta: ZFieldMetaSchema,
-    }),
-  ),
+  fields: z
+    .array(
+      z.object({
+        id: z.number().optional(),
+        type: z.nativeEnum(FieldType),
+        recipientId: z.number().min(1),
+        envelopeItemId: z.string(),
+        pageNumber: z.number().min(1),
+        pageX: z.number().min(0),
+        pageY: z.number().min(0),
+        pageWidth: z.number().min(0),
+        pageHeight: z.number().min(0),
+        fieldMeta: ZFieldMetaSchema,
+      }),
+    )
+    .max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZSetFieldsForTemplateResponseSchema = z.object({

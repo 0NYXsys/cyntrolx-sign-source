@@ -1,0 +1,103 @@
+diff --git a/node_modules/zod/src/v3/types.ts b/node_modules/zod/src/v3/types.ts
+index b10e84f..f3d3053 100644
+--- a/node_modules/zod/src/v3/types.ts
++++ b/node_modules/zod/src/v3/types.ts
+@@ -2263,6 +2263,10 @@ export class ZodArray<T extends ZodTypeAny, Cardinality extends ArrayCardinality
+           exact: true,
+           message: def.exactLength.message,
+         });
++        // GHSA-mrhx-c7xc-m3w5: an oversized input is rejected before its elements are parsed (each bad element would add an issue).
++        if (tooBig) {
++          return INVALID;
++        }
+         status.dirty();
+       }
+     }
+@@ -2291,7 +2295,8 @@ export class ZodArray<T extends ZodTypeAny, Cardinality extends ArrayCardinality
+           exact: false,
+           message: def.maxLength.message,
+         });
+-        status.dirty();
++        // GHSA-mrhx-c7xc-m3w5: an oversized input is rejected before its elements are parsed (each bad element would add an issue).
++        return INVALID;
+       }
+     }
+ 
+@@ -3723,7 +3728,8 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
+           exact: false,
+           message: def.maxSize.message,
+         });
+-        status.dirty();
++        // GHSA-mrhx-c7xc-m3w5: an oversized input is rejected before its elements are parsed (each bad element would add an issue).
++        return INVALID;
+       }
+     }
+ 
+diff --git a/node_modules/zod/v3/types.cjs b/node_modules/zod/v3/types.cjs
+index 11ed4df..409d880 100644
+--- a/node_modules/zod/v3/types.cjs
++++ b/node_modules/zod/v3/types.cjs
+@@ -1790,6 +1790,9 @@ class ZodArray extends ZodType {
+                     exact: true,
+                     message: def.exactLength.message,
+                 });
++                // GHSA-mrhx-c7xc-m3w5: an oversized input is rejected before its elements are parsed (each bad element would add an issue).
++                if (tooBig)
++                    return parseUtil_js_1.INVALID;
+                 status.dirty();
+             }
+         }
+@@ -1816,7 +1819,8 @@ class ZodArray extends ZodType {
+                     exact: false,
+                     message: def.maxLength.message,
+                 });
+-                status.dirty();
++                // GHSA-mrhx-c7xc-m3w5: an oversized input is rejected before its elements are parsed (each bad element would add an issue).
++                return parseUtil_js_1.INVALID;
+             }
+         }
+         if (ctx.common.async) {
+@@ -2843,7 +2847,8 @@ class ZodSet extends ZodType {
+                     exact: false,
+                     message: def.maxSize.message,
+                 });
+-                status.dirty();
++                // GHSA-mrhx-c7xc-m3w5: an oversized input is rejected before its elements are parsed (each bad element would add an issue).
++                return parseUtil_js_1.INVALID;
+             }
+         }
+         const valueType = this._def.valueType;
+diff --git a/node_modules/zod/v3/types.js b/node_modules/zod/v3/types.js
+index 40b11c0..2acfea7 100644
+--- a/node_modules/zod/v3/types.js
++++ b/node_modules/zod/v3/types.js
+@@ -1769,6 +1769,9 @@ export class ZodArray extends ZodType {
+                     exact: true,
+                     message: def.exactLength.message,
+                 });
++                // GHSA-mrhx-c7xc-m3w5: an oversized input is rejected before its elements are parsed (each bad element would add an issue).
++                if (tooBig)
++                    return INVALID;
+                 status.dirty();
+             }
+         }
+@@ -1795,7 +1798,8 @@ export class ZodArray extends ZodType {
+                     exact: false,
+                     message: def.maxLength.message,
+                 });
+-                status.dirty();
++                // GHSA-mrhx-c7xc-m3w5: an oversized input is rejected before its elements are parsed (each bad element would add an issue).
++                return INVALID;
+             }
+         }
+         if (ctx.common.async) {
+@@ -2814,7 +2818,8 @@ export class ZodSet extends ZodType {
+                     exact: false,
+                     message: def.maxSize.message,
+                 });
+-                status.dirty();
++                // GHSA-mrhx-c7xc-m3w5: an oversized input is rejected before its elements are parsed (each bad element would add an issue).
++                return INVALID;
+             }
+         }
+         const valueType = this._def.valueType;

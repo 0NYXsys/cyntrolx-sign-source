@@ -1,9 +1,10 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { z } from 'zod';
 
 import { ZFindTemplatesRequestSchema, ZFindTemplatesResponseSchema } from './schema';
 
 export const ZFindTemplatesInternalRequestSchema = ZFindTemplatesRequestSchema.extend({
-  ownerIds: z.array(z.number()).optional(),
+  ownerIds: z.array(z.number()).max(REQUEST_ARRAY_LIMITS.items).optional(),
 });
 
 export const ZFindTemplatesInternalResponseSchema = ZFindTemplatesResponseSchema;

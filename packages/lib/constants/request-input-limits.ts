@@ -48,3 +48,37 @@ export const REQUEST_INPUT_LIMITS = {
     brandingCss: BRANDING_CSS_MAX_LENGTH,
   },
 } as const satisfies JsonStructureLimits;
+
+/**
+ * `.max()` bounds for arrays in request schemas.
+ *
+ * zod is patched (`patches/zod+3.25.76.patch`, GHSA-mrhx-c7xc-m3w5) to reject
+ * an array over its `.max()` with one issue before it parses any element. An
+ * array without `.max()` still costs one issue per invalid element, up to the
+ * shape limits above.
+ */
+export const REQUEST_ARRAY_LIMITS = {
+  /**
+   * Recipients, fields, field options, contents, envelope items and member
+   * lists. A plan can leave their counts unlimited, so this matches
+   * `maxArrayLength`: no request that passes the shape limits is rejected by
+   * its schema, and the shared field meta schemas, which also parse stored
+   * rows, accept everything that was written through those limits.
+   */
+  items: REQUEST_INPUT_LIMITS.maxArrayLength,
+  /**
+   * Ids in one get-many request, the same as the bulk envelope actions.
+   */
+  ids: 100,
+  /**
+   * Link attachments sent with a new document, template or envelope. The
+   * embedded editor's update replaces every attachment of an envelope, and
+   * attachments can be added one at a time without a limit, so it uses `items`.
+   */
+  attachments: 100,
+  /**
+   * Values of one enum (auth types, roles, statuses, webhook events). The
+   * largest such enum has 14 values.
+   */
+  enumValues: 50,
+} as const;

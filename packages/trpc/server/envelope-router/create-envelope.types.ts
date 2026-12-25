@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@documenso/lib/types/document-auth';
 import { ZDocumentFormValuesSchema } from '@documenso/lib/types/document-form-values';
 import { ZDocumentMetaCreateSchema } from '@documenso/lib/types/document-meta';
@@ -40,8 +41,8 @@ export const ZCreateEnvelopePayloadSchema = z.object({
   delegatedDocumentOwner: zEmail().describe('The email of the user who will own the document.').optional(),
   externalId: ZDocumentExternalIdSchema.optional(),
   visibility: ZDocumentVisibilitySchema.optional(),
-  globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional(),
-  globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional(),
+  globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).optional(),
+  globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).optional(),
   formValues: ZDocumentFormValuesSchema.optional(),
   folderId: z
     .string()
@@ -68,9 +69,11 @@ export const ZCreateEnvelopePayloadSchema = z.object({
           }),
         )
           .array()
+          .max(REQUEST_ARRAY_LIMITS.items)
           .optional(),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.items)
     .optional(),
   meta: ZDocumentMetaCreateSchema.optional(),
   attachments: z
@@ -81,6 +84,7 @@ export const ZCreateEnvelopePayloadSchema = z.object({
         type: ZEnvelopeAttachmentTypeSchema.optional().default('link'),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.attachments)
     .optional(),
 });
 

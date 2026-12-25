@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { TeamMemberRole } from '@prisma/client';
 import { z } from 'zod';
 
@@ -13,16 +14,18 @@ import { z } from 'zod';
 
 export const ZCreateTeamGroupsRequestSchema = z.object({
   teamId: z.number(),
-  groups: z.array(
-    z.object({
-      teamRole: z.nativeEnum(TeamMemberRole).describe('The team role to assign to the group'),
-      organisationGroupId: z
-        .string()
-        .describe(
-          'The ID of the organisation group to create the team group from. Members from the organisation group will be assigned automatically to this team group.',
-        ),
-    }),
-  ),
+  groups: z
+    .array(
+      z.object({
+        teamRole: z.nativeEnum(TeamMemberRole).describe('The team role to assign to the group'),
+        organisationGroupId: z
+          .string()
+          .describe(
+            'The ID of the organisation group to create the team group from. Members from the organisation group will be assigned automatically to this team group.',
+          ),
+      }),
+    )
+    .max(REQUEST_ARRAY_LIMITS.items),
 });
 
 export const ZCreateTeamGroupsResponseSchema = z.void();

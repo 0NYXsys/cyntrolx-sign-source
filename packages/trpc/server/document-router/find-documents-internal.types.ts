@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZDocumentManySchema } from '@documenso/lib/types/document';
 import { ZFindResultResponse } from '@documenso/lib/types/search-params';
 import { ExtendedDocumentStatus } from '@documenso/prisma/types/extended-document-status';
@@ -7,7 +8,7 @@ import { ZFindDocumentsRequestSchema } from './find-documents.types';
 
 export const ZFindDocumentsInternalRequestSchema = ZFindDocumentsRequestSchema.extend({
   period: z.enum(['7d', '14d', '30d']).optional(),
-  senderIds: z.array(z.number()).optional(),
+  senderIds: z.array(z.number()).max(REQUEST_ARRAY_LIMITS.items).optional(),
   status: z.nativeEnum(ExtendedDocumentStatus).optional(),
   folderId: z.string().optional(),
 });

@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { isPrivateUrl } from '@documenso/lib/server-only/webhooks/is-private-url';
 import { URL_PATTERN } from '@documenso/lib/types/name';
 import { WebhookTriggerEvents } from '@prisma/client';
@@ -21,7 +22,8 @@ export const ZCreateWebhookRequestSchema = z.object({
   webhookUrl: ZWebhookUrlSchema,
   eventTriggers: z
     .array(z.nativeEnum(WebhookTriggerEvents))
-    .min(1, { message: 'At least one event trigger is required' }),
+    .min(1, { message: 'At least one event trigger is required' })
+    .max(REQUEST_ARRAY_LIMITS.enumValues),
   secret: z.string().nullable(),
   enabled: z.boolean(),
 });

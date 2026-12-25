@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZEnvelopeContentSchema } from '@documenso/lib/types/envelope-content';
 import { ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
 import { isNonNullish, unique } from 'remeda';
@@ -24,6 +25,7 @@ export const ZSetEnvelopeContentsRequestSchema = z.object({
           ),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.items)
     .refine(
       (contents) => {
         const ids = contents.map((content) => content.id).filter(isNonNullish);

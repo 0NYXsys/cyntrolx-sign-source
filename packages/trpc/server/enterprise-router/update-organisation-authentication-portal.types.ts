@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import OrganisationMemberRoleSchema from '@documenso/prisma/generated/zod/inputTypeSchemas/OrganisationMemberRoleSchema';
 import { z } from 'zod';
 
@@ -12,7 +13,7 @@ export const ZUpdateOrganisationAuthenticationPortalRequestSchema = z.object({
     clientSecret: z.string().optional(),
     wellKnownUrl: z.union([z.string().url(), z.literal('')]),
     autoProvisionUsers: z.boolean(),
-    allowedDomains: z.array(z.string().regex(domainRegex)),
+    allowedDomains: z.array(z.string().regex(domainRegex)).max(REQUEST_ARRAY_LIMITS.items),
     allowPersonalOrganisations: z.boolean(),
   }),
 });

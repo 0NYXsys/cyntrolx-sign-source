@@ -2,6 +2,7 @@ import { FieldType } from '@prisma/client';
 import { z } from 'zod';
 
 import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE } from '../constants/pdf';
+import { REQUEST_ARRAY_LIMITS } from '../constants/request-input-limits';
 
 export const FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN = 'middle';
 export const FIELD_DEFAULT_GENERIC_ALIGN = 'left';
@@ -168,6 +169,7 @@ export const ZRadioFieldMeta = ZBaseFieldMeta.extend({
         value: z.string(),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.items)
     .optional(),
   direction: z.enum(['vertical', 'horizontal']).optional().default('vertical'),
 });
@@ -184,6 +186,7 @@ export const ZCheckboxFieldMeta = ZBaseFieldMeta.extend({
         value: z.string(),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.items)
     .optional(),
   validationRule: z.string().optional(),
   validationLength: z.number().optional(),
@@ -194,7 +197,10 @@ export type TCheckboxFieldMeta = z.infer<typeof ZCheckboxFieldMeta>;
 
 export const ZDropdownFieldMeta = ZBaseFieldMeta.extend({
   type: z.literal('dropdown'),
-  values: z.array(z.object({ value: z.string() })).optional(),
+  values: z
+    .array(z.object({ value: z.string() }))
+    .max(REQUEST_ARRAY_LIMITS.items)
+    .optional(),
   defaultValue: z.string().optional(),
 });
 
@@ -248,7 +254,7 @@ export const ZFieldMetaPrefillFieldsSchema = z
       z.object({
         type: z.literal('checkbox'),
         label: z.string().optional(),
-        value: z.array(z.string()).optional(),
+        value: z.array(z.string()).max(REQUEST_ARRAY_LIMITS.items).optional(),
       }),
       z.object({
         type: z.literal('dropdown'),

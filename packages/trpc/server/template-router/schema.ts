@@ -1,4 +1,5 @@
 import { ZEnvelopeExpirationPeriod } from '@documenso/lib/constants/envelope-expiration';
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZDocumentSchema } from '@documenso/lib/types/document';
 import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@documenso/lib/types/document-auth';
 import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';
@@ -75,7 +76,7 @@ export const ZCreateDocumentFromDirectTemplateRequestSchema = z.object({
   directRecipientEmail: zEmail().max(254),
   directTemplateToken: z.string().min(1),
   directTemplateExternalId: z.string().optional(),
-  signedFieldValues: z.array(ZSignFieldWithTokenMutationSchema),
+  signedFieldValues: z.array(ZSignFieldWithTokenMutationSchema).max(REQUEST_ARRAY_LIMITS.items),
   templateUpdatedAt: z.date(),
   nextSigner: z
     .object({
@@ -96,6 +97,7 @@ export const ZCreateDocumentFromTemplateRequestSchema = z.object({
         name: z.string().max(255).optional(),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.items)
     .describe('The information of the recipients to create the document with.'),
   distributeDocument: z
     .boolean()
@@ -120,6 +122,7 @@ export const ZCreateDocumentFromTemplateRequestSchema = z.object({
         envelopeItemId: z.string(),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.items)
     .describe(
       'The data IDs of alternative PDFs to use when creating the document. If not provided, the PDF attached to the template will be used.',
     )
@@ -134,6 +137,7 @@ export const ZCreateDocumentFromTemplateRequestSchema = z.object({
 
   prefillFields: z
     .array(ZFieldMetaPrefillFieldsSchema)
+    .max(REQUEST_ARRAY_LIMITS.items)
     .describe(
       'The fields to prefill on the document before sending it out. Useful when you want to create a document from an existing template and pre-fill the fields with specific values.',
     )
@@ -167,6 +171,7 @@ export const ZCreateDocumentFromTemplateRequestSchema = z.object({
         type: ZEnvelopeAttachmentTypeSchema.optional().default('link'),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.attachments)
     .optional(),
 
   formValues: ZDocumentFormValuesSchema.optional(),
@@ -225,8 +230,8 @@ export const ZCreateTemplateV2RequestSchema = z.object({
   folderId: z.string().optional(),
   externalId: z.string().nullish(),
   visibility: z.nativeEnum(DocumentVisibility).optional(),
-  globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional().default([]),
-  globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional().default([]),
+  globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).optional().default([]),
+  globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).optional().default([]),
   publicTitle: ZTemplatePublicTitleSchema.optional(),
   publicDescription: ZTemplatePublicDescriptionSchema.optional(),
   type: z.nativeEnum(TemplateType).optional(),
@@ -239,6 +244,7 @@ export const ZCreateTemplateV2RequestSchema = z.object({
         type: ZEnvelopeAttachmentTypeSchema.optional().default('link'),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.attachments)
     .optional(),
 });
 
@@ -269,8 +275,16 @@ export const ZUpdateTemplateRequestSchema = z.object({
       title: ZTemplateTitleSchema.optional(),
       externalId: z.string().nullish(),
       visibility: z.nativeEnum(DocumentVisibility).optional(),
-      globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional().default([]),
-      globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional().default([]),
+      globalAccessAuth: z
+        .array(ZDocumentAccessAuthTypesSchema)
+        .max(REQUEST_ARRAY_LIMITS.enumValues)
+        .optional()
+        .default([]),
+      globalActionAuth: z
+        .array(ZDocumentActionAuthTypesSchema)
+        .max(REQUEST_ARRAY_LIMITS.enumValues)
+        .optional()
+        .default([]),
       publicTitle: ZTemplatePublicTitleSchema.optional(),
       publicDescription: ZTemplatePublicDescriptionSchema.optional(),
       type: z.nativeEnum(TemplateType).optional(),

@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZRecipientActionAuthSchema } from '@documenso/lib/types/document-auth';
 import { ZFieldSchema } from '@documenso/lib/types/field';
 import { FieldType } from '@documenso/prisma/client';
@@ -7,7 +8,7 @@ import { z } from 'zod';
 export const ZSignEnvelopeFieldValue = z.discriminatedUnion('type', [
   z.object({
     type: z.literal(FieldType.CHECKBOX),
-    value: z.array(z.number()).describe('The indices of the selected options'),
+    value: z.array(z.number()).max(REQUEST_ARRAY_LIMITS.items).describe('The indices of the selected options'),
   }),
   z.object({
     type: z.literal(FieldType.RADIO),

@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZNameSchema } from '@documenso/lib/types/name';
 import { OrganisationMemberRole } from '@prisma/client';
 import { z } from 'zod';
@@ -17,7 +18,7 @@ export const ZUpdateOrganisationGroupRequestSchema = z.object({
   id: z.string(),
   name: ZNameSchema.nullable().optional(),
   organisationRole: z.nativeEnum(OrganisationMemberRole).optional(),
-  memberIds: z.array(z.string()).optional(),
+  memberIds: z.array(z.string()).max(REQUEST_ARRAY_LIMITS.items).optional(),
 });
 
 export const ZUpdateOrganisationGroupResponseSchema = z.void();

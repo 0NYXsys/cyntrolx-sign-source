@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@documenso/lib/types/document-auth';
 import { ZDocumentFormValuesSchema } from '@documenso/lib/types/document-form-values';
 import { ZDocumentMetaCreateSchema } from '@documenso/lib/types/document-meta';
@@ -36,8 +37,8 @@ export const ZCreateDocumentPayloadSchema = z.object({
   title: ZDocumentTitleSchema,
   externalId: ZDocumentExternalIdSchema.optional(),
   visibility: ZDocumentVisibilitySchema.optional(),
-  globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional(),
-  globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional(),
+  globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).optional(),
+  globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).optional(),
   formValues: ZDocumentFormValuesSchema.optional(),
   folderId: z
     .string()
@@ -58,10 +59,11 @@ export const ZCreateDocumentPayloadSchema = z.object({
           }),
         )
           .array()
+          .max(REQUEST_ARRAY_LIMITS.items)
           .optional(),
       }),
     )
-
+    .max(REQUEST_ARRAY_LIMITS.items)
     .optional(),
   attachments: z
     .array(
@@ -71,6 +73,7 @@ export const ZCreateDocumentPayloadSchema = z.object({
         type: ZEnvelopeAttachmentTypeSchema.optional().default('link'),
       }),
     )
+    .max(REQUEST_ARRAY_LIMITS.attachments)
     .optional(),
   meta: ZDocumentMetaCreateSchema.optional(),
 });

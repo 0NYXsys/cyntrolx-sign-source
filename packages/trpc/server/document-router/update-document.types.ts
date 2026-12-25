@@ -1,3 +1,4 @@
+import { REQUEST_ARRAY_LIMITS } from '@documenso/lib/constants/request-input-limits';
 // import type { OpenApiMeta } from 'trpc-to-openapi';
 
 import { ZDocumentLiteSchema } from '@documenso/lib/types/document';
@@ -27,8 +28,8 @@ export const ZUpdateDocumentRequestSchema = z.object({
       title: ZDocumentTitleSchema.optional(),
       externalId: ZDocumentExternalIdSchema.nullish(),
       visibility: ZDocumentVisibilitySchema.optional(),
-      globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional(),
-      globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional(),
+      globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).optional(),
+      globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).max(REQUEST_ARRAY_LIMITS.enumValues).optional(),
       useLegacyFieldInsertion: z.boolean().optional(),
       folderId: z.string().nullish(),
     })

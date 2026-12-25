@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { REQUEST_ARRAY_LIMITS } from '../constants/request-input-limits';
 
 const ZClientExtensionResults = z.object({
   appid: z.boolean().optional(),
@@ -31,7 +32,7 @@ export const ZRegistrationResponseJSONSchema = z.object({
     clientDataJSON: z.string(),
     attestationObject: z.string(),
     authenticatorData: z.string().optional(),
-    transports: z.array(z.string()).optional(),
+    transports: z.array(z.string()).max(REQUEST_ARRAY_LIMITS.enumValues).optional(),
     publicKeyAlgorithm: z.number().optional(),
     publicKey: z.string().optional(),
   }),
