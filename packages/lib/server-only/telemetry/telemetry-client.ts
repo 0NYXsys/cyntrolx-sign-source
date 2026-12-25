@@ -14,7 +14,10 @@ const HAS_LICENSE_KEY = !!process.env.NEXT_PRIVATE_DOCUMENSO_LICENSE_KEY;
 
 const TELEMETRY_KEY = process.env.NEXT_PRIVATE_TELEMETRY_KEY;
 const TELEMETRY_HOST = process.env.NEXT_PRIVATE_TELEMETRY_HOST;
-const TELEMETRY_DISABLED = !!process.env.DOCUMENSO_DISABLE_TELEMETRY || HAS_LICENSE_KEY;
+// CyntrolX Sign: telemetry is opt-in. Nothing is sent unless the operator sets
+// CYNTROLX_SIGN_ENABLE_TELEMETRY=true and supplies their own PostHog key and host.
+const TELEMETRY_OPTED_IN = process.env.CYNTROLX_SIGN_ENABLE_TELEMETRY === 'true';
+const TELEMETRY_DISABLED = !TELEMETRY_OPTED_IN || !!process.env.DOCUMENSO_DISABLE_TELEMETRY || HAS_LICENSE_KEY;
 
 const NODE_ID_FILENAME = '.documenso-node-id';
 const HEARTBEAT_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
@@ -45,11 +48,7 @@ export class TelemetryClient {
    */
   public static async start(): Promise<void> {
     if (TELEMETRY_DISABLED) {
-      if (!HAS_LICENSE_KEY) {
-        console.log(
-          '[Telemetry] Telemetry is disabled. To enable, remove the DOCUMENSO_DISABLE_TELEMETRY environment variable.',
-        );
-      }
+      console.log('[Telemetry] Telemetry is disabled.');
 
       return;
     }
@@ -104,15 +103,8 @@ export class TelemetryClient {
     this.nodeId = await this.getOrCreateNodeId();
 
     console.log(
-      '[Telemetry] Telemetry is enabled. Documenso collects anonymous usage data to help improve the product.',
+      '[Telemetry] Telemetry is enabled (CYNTROLX_SIGN_ENABLE_TELEMETRY=true) and reports to the configured host.',
     );
-    console.log(
-      '[Telemetry] We collect: app version, installation ID, and node ID. No personal data, document contents, or user information is collected.',
-    );
-    console.log(
-      '[Telemetry] To disable telemetry, set DOCUMENSO_DISABLE_TELEMETRY=true in your environment variables.',
-    );
-    console.log('[Telemetry] Learn more: https://documenso.com/docs/developers/self-hosting/telemetry');
 
     // Capture startup event
     this.captureEvent('telemetry_selfhoster_startup');

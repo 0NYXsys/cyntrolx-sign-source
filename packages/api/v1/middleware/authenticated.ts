@@ -111,6 +111,14 @@ export const authenticatedMiddleware = <
           } as const;
         }
 
+        // CyntrolX Sign: a valid token whose owner is not a platform administrator.
+        if (err.code === AppErrorCode.FORBIDDEN) {
+          return {
+            status: 403,
+            body: { message: err.message },
+          } as const;
+        }
+
         message = err.message;
       }
 

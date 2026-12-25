@@ -1,3 +1,4 @@
+import { createContext as createReactContext, useContext } from 'react';
 import { createContext, useRouteLoaderData } from 'react-router';
 
 /**
@@ -29,6 +30,15 @@ export const nonceContext = createContext<string>('');
 export const nonce = (value: string | undefined): string | undefined => (typeof window === 'undefined' ? value : '');
 
 /**
+ * The same per-request nonce, provided by `entry.server` around the whole document. The root loader does not run for an
+ * address that matches no route (React Router renders the root error boundary straight away), so on a 404 the root
+ * loader data, and with it the nonce, is missing: every inline script the shell renders would go out without one and
+ * the browser would refuse it under `script-src 'nonce-…'`. The shell falls back to this context. Server render only:
+ * the client passes nothing (see `nonce()` above).
+ */
+export const DocumentNonceContext = createReactContext<string | undefined>(undefined);
+
+/**
  * Reads the per-request CSP nonce surfaced by the root loader. Use this
  * inside any non-root route component that needs to render a `<style>`,
  * `<script>`, or other element that the CSP gates by nonce.
@@ -39,6 +49,7 @@ export const nonce = (value: string | undefined): string | undefined => (typeof 
  */
 export const useCspNonce = (): string | undefined => {
   const rootData = useRouteLoaderData('root') as { nonce?: string } | undefined;
+  const documentNonce = useContext(DocumentNonceContext);
 
-  return rootData?.nonce;
+  return rootData?.nonce || documentNonce;
 };

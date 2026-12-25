@@ -5,13 +5,13 @@ import { setFieldsForDocument } from '@documenso/lib/server-only/field/set-field
 import { setDocumentRecipients } from '@documenso/lib/server-only/recipient/set-document-recipients';
 import { nanoid } from '@documenso/lib/universal/id';
 
-import { procedure } from '../trpc';
+import { embeddingPresignProcedure } from '../trpc';
 import {
   ZUpdateEmbeddingDocumentRequestSchema,
   ZUpdateEmbeddingDocumentResponseSchema,
 } from './update-embedding-document.types';
 
-export const updateEmbeddingDocumentRoute = procedure
+export const updateEmbeddingDocumentRoute = embeddingPresignProcedure
   .input(ZUpdateEmbeddingDocumentRequestSchema)
   .output(ZUpdateEmbeddingDocumentResponseSchema)
   .mutation(async ({ input, ctx }) => {

@@ -1,0 +1,175 @@
+/*
+ * CyntrolX Sign theme tokens.
+ *
+ * Overrides the shadcn tokens declared in `theme.css` with the CyntrolX design
+ * system (source: packages/assets/cyntrolx/tokens.css). Kept in its own file,
+ * imported at the end of `theme.css`, so upstream changes to `theme.css` merge
+ * without conflicts. Values are HSL triplets because the Tailwind config
+ * consumes them as `hsl(var(--token))`.
+ *
+ * Light-mode values are mirrored as hex in `packages/lib/constants/theme.ts`.
+ */
+
+@layer base {
+  :root,
+  .dark-mode-disabled {
+    --background: 0 0% 100%; /* #ffffff */
+    --foreground: 249.2 22% 11.6%; /* ink #191724 */
+
+    --muted: 255 22.2% 96.5%; /* cream #f5f4f8 */
+    --muted-foreground: 255 7.3% 42.7%; /* #696575 */
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 249.2 22% 11.6%;
+
+    --card: 0 0% 100%;
+    --card-border: 266.7 20% 91.2%; /* #e8e4ed */
+    --card-border-tint: 113 61 255;
+    --card-foreground: 249.2 22% 11.6%;
+
+    --field-card: 262.1 76% 95.1%; /* #f0e9fc */
+    --field-card-border: 260.9 71.3% 64.5%; /* #9164e5 */
+    --field-card-foreground: 249.2 22% 11.6%;
+
+    --widget: 255 22.2% 96.5%;
+    --widget-foreground: 262.5 25% 93.7%;
+
+    --border: 262.5 15.4% 89.8%; /* line #e4e1e9 */
+    --input: 262.5 15.4% 89.8%;
+
+    --primary: 256.1 100% 62%; /* violet #713dff */
+    --primary-foreground: 0 0% 100%;
+    /* Violet as text. Follows --primary on light (so tenant branding still applies), lifted on dark for contrast. */
+    --primary-text: var(--primary);
+
+    --secondary: 255 22.2% 96.5%;
+    --secondary-foreground: 249.2 22% 11.6%;
+
+    --accent: 262.1 76% 95.1%;
+    --accent-foreground: 249.2 22% 11.6%;
+
+    --destructive: 354 55.7% 46.1%; /* #b73441 */
+    --destructive-foreground: 0 0% 100%;
+
+    --ring: 256.1 100% 62%;
+
+    /* 7px cards (rounded-lg), 5px buttons and inputs (rounded-md). */
+    --radius: 7px;
+
+    --warning: 41.9 67.7% 53.9%; /* #d9a93a */
+
+    /* Mint is the only second accent: success, proof, completed. */
+    --mint: 164.7 55.6% 68.2%; /* #81dbc4 */
+    --mint-deep: 173.2 55% 31.4%; /* #247c72 */
+
+    --recipient-green: 173.2 55% 38%;
+    --recipient-purple: 256.1 100% 62%;
+
+    --new-primary-50: 258.5, 100%, 97.5%;
+    --new-primary-100: 258.5, 100%, 94.9%;
+    --new-primary-200: 256.3, 100%, 90.6%;
+    --new-primary-300: 256.8, 100%, 83.9%;
+    --new-primary-400: 256.7, 100%, 76.1%;
+    --new-primary-500: 256.1, 100%, 62%;
+    --new-primary-600: 256.4, 79.2%, 54.7%;
+    --new-primary-700: 256.7, 67.5%, 45.9%;
+    --new-primary-800: 256.3, 66.8%, 36.7%;
+    --new-primary-900: 255.7, 64.7%, 26.7%;
+    --new-primary-950: 255, 65.1%, 16.9%;
+
+    --envelope-editor-background: 260 33.3% 98.2%; /* canvas #faf9fc */
+  }
+
+  .dark:not(.dark-mode-disabled) {
+    color-scheme: dark;
+
+    --background: 250.9 28.2% 7.6%; /* black #100e19 */
+    --foreground: 260 50% 95.3%; /* #f1edf9 */
+
+    --muted: 257.6 24.6% 13.5%; /* #1f1a2b */
+    --muted-foreground: 259.3 19.4% 71.8%; /* #b2a9c5 */
+
+    --popover: 257.1 25% 11%; /* card #191523 */
+    --popover-foreground: 260 50% 95.3%;
+
+    --card: 257.1 25% 11%;
+    --card-border: 256 15.2% 19.4%; /* #ffffff20 on black */
+    --card-border-tint: 145 100 229;
+    --card-foreground: 260 50% 95.3%;
+
+    --field-card: 271 30.5% 18.6%; /* #30213e */
+    --field-card-border: 260.9 71.3% 64.5%;
+    --field-card-foreground: 260 50% 95.3%;
+
+    --widget: 260 24% 9.8%; /* #17131f */
+    --widget-foreground: 257.6 24.6% 13.5%;
+
+    --border: 256 17.6% 16.7%; /* #ffffff18 on black */
+    --input: 256 15.2% 19.4%;
+
+    --field-border: 262.5 15.4% 89.8%;
+
+    --primary: 256.1 100% 62%;
+    --primary-foreground: 0 0% 100%;
+    --primary-text: 258.8 100% 78%; /* #b28fff */
+
+    --secondary: 265 31.6% 14.9%; /* #241a32 */
+    --secondary-foreground: 268.2 51.5% 93.5%; /* #eee6f7 */
+
+    --accent: 265 31.6% 14.9%;
+    --accent-foreground: 268.2 51.5% 93.5%;
+
+    --destructive: 353.6 60.6% 57.3%;
+    --destructive-foreground: 0 0% 100%;
+
+    --ring: 260.9 71.3% 64.5%;
+
+    --radius: 7px;
+
+    --warning: 41.9 67.7% 53.9%;
+
+    --envelope-editor-background: 260 24% 9.8%;
+  }
+}
+
+@layer base {
+  body {
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Large type is light (500) with tight tracking; emphasis comes from colour and size. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.035em;
+  }
+
+  h1.font-bold,
+  h1.font-semibold,
+  h2.font-bold,
+  h2.font-semibold,
+  h3.font-bold,
+  h3.font-semibold {
+    font-weight: 500;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Article pages (typography plugin): headings at 500 like the rest of the brand. Unlayered so it follows the plugin's rules. */
+.prose :where(h1, h2, h3, h4) {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}

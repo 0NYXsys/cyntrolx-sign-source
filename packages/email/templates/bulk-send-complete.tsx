@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react';
 
 import { Body, Container, Head, Html, Preview, Section, Text } from '../components';
 import { TemplateFooter } from '../template-components/template-footer';
+import { TemplateHeader } from '../template-components/template-header';
 
 export interface BulkSendCompleteEmailProps {
   userName: string;
@@ -29,11 +30,13 @@ export const BulkSendCompleteEmail = ({
   return (
     <Html>
       <Head />
-      <Body className="mx-auto my-auto bg-background font-sans">
+      <Body className="mx-auto my-auto bg-canvas px-3 py-8 font-sans">
         <Preview>{_(previewText)}</Preview>
 
         <Section>
-          <Container className="mx-auto mt-8 mb-2 max-w-xl rounded-lg border border-border border-solid p-4 backdrop-blur-sm">
+          <TemplateHeader />
+
+          <Container className="mx-auto mb-2 max-w-xl rounded-lg border border-card-border border-solid bg-card px-8 pt-8 pb-6">
             <Section>
               <Text className="text-sm">
                 <Trans>Hi {userName},</Trans>

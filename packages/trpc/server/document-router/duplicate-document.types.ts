@@ -8,7 +8,7 @@ export const duplicateDocumentMeta: TrpcRouteMeta = {
     path: '/document/duplicate',
     summary: 'Duplicate document',
     description:
-      'Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.',
+      'Deprecated: this endpoint is being replaced by the Envelope API. See the Envelope API section of this reference for the migration guide.',
     tags: ['Document'],
     deprecated: true,
   },

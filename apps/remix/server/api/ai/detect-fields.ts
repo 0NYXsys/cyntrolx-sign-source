@@ -1,4 +1,5 @@
 import { getSession } from '@documenso/auth/server/lib/utils/get-session';
+import { rejectInvalidBody } from '@documenso/auth/server/lib/utils/reject-invalid-body';
 import { IS_AI_FEATURES_CONFIGURED } from '@documenso/lib/constants/app';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { detectFieldsFromEnvelope } from '@documenso/lib/server-only/ai/envelope/detect-fields';
@@ -14,7 +15,7 @@ const KEEPALIVE_INTERVAL_MS = 5000;
 
 export const detectFieldsRoute = new Hono<HonoEnv>().post(
   '/',
-  sValidator('json', ZDetectFieldsRequestSchema),
+  sValidator('json', ZDetectFieldsRequestSchema, rejectInvalidBody),
   async (c) => {
     const logger = c.get('logger');
 

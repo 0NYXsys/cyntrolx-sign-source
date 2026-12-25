@@ -8,6 +8,9 @@ import {
   APP_CONTENT_IMAGE_MIME_TYPES,
   APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT,
 } from '@documenso/lib/constants/envelope-content';
+import { MULTIPART_MAX_PARTS, MULTIPART_TEXT_FIELD_MAX_LENGTH } from '@documenso/lib/constants/request-body-limits';
+import { REQUEST_INPUT_LIMITS } from '@documenso/lib/constants/request-input-limits';
+import { describeJsonStructureViolation, findJsonStructureViolation } from '@documenso/lib/universal/json-structure';
 import { megabytesToBytes } from '@documenso/lib/universal/unit-convertions';
 import type { ZodRawShape } from 'zod';
 import z from 'zod';
@@ -56,6 +59,78 @@ export const zfdContentImageFile = () => {
     });
 };
 
+// A text part that starts like a JSON object or array.
+const JSON_TEXT_START = /^\s*[[{]/;
+
+const getFormValues = (data: unknown): unknown[] => {
+  if (data instanceof FormData) {
+    return Array.from(data.values());
+  }
+
+  if (typeof data !== 'object' || data === null) {
+    return [];
+  }
+
+  return Object.values(data).flatMap((value) => (Array.isArray(value) ? value : [value]));
+};
+
+/**
+ * Upload routes accept bodies far above the default request limit for their
+ * files. Rejecting oversized text parts, part counts and over-limit JSON parts
+ * here, before the inner schema runs, stops that allowance from carrying a
+ * large JSON payload or a flood of parts into zod (which records one issue per
+ * invalid element).
+ */
+const assertFormDataWithinLimits = (data: unknown, ctx: z.RefinementCtx) => {
+  const values = getFormValues(data);
+
+  if (values.length > MULTIPART_MAX_PARTS) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: `A request can have at most ${MULTIPART_MAX_PARTS} form fields`,
+      fatal: true,
+    });
+
+    return false;
+  }
+
+  const hasOversizedText = values.some(
+    (value) => typeof value === 'string' && value.length > MULTIPART_TEXT_FIELD_MAX_LENGTH,
+  );
+
+  if (hasOversizedText) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: `Form text fields cannot be longer than ${MULTIPART_TEXT_FIELD_MAX_LENGTH} characters`,
+      fatal: true,
+    });
+
+    return false;
+  }
+
+  // JSON parts (the `payload` of upload routes) get the same shape limits as a
+  // JSON body, before `zfd.json` parses them.
+  for (const value of values) {
+    if (typeof value !== 'string' || !JSON_TEXT_START.test(value)) {
+      continue;
+    }
+
+    const violation = findJsonStructureViolation(value, REQUEST_INPUT_LIMITS);
+
+    if (violation) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: describeJsonStructureViolation(violation),
+        fatal: true,
+      });
+
+      return false;
+    }
+  }
+
+  return true;
+};
+
 /**
  * This helper takes the place of the `z.object` at the root of your schema.
  * It wraps your schema in a `z.preprocess` that extracts all the data out of a `FormData`
@@ -69,7 +144,11 @@ export const zfdContentImageFile = () => {
  * can be considered somewhat safer.
  */
 export const zodFormData = <T extends ZodRawShape>(schema: T) => {
-  return z.preprocess((data) => {
+  return z.preprocess((data, ctx) => {
+    if (!assertFormDataWithinLimits(data, ctx)) {
+      return z.NEVER;
+    }
+
     if (data instanceof FormData) {
       const formData: Record<string, unknown> = {};
 

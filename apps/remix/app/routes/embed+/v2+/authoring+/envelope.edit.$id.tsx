@@ -1,4 +1,5 @@
 import { EnvelopeEditorProvider } from '@documenso/lib/client-only/providers/envelope-editor-provider';
+import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/app';
 import type { SupportedLanguageCodes } from '@documenso/lib/constants/i18n';
 import { captureServerEvent } from '@documenso/lib/server-only/analytics/capture-server-event';
 import { verifyEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/verify-embedding-presign-token';
@@ -30,6 +31,7 @@ import { redirect, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { EnvelopeEditor } from '~/components/general/envelope-editor/envelope-editor';
 import { EnvelopeEditorRenderProviderWrapper } from '~/components/general/envelope-editor/envelope-editor-renderer-provider-wrapper';
 import { superLoaderJson, useSuperLoaderData } from '~/utils/super-json-loader';
+import { isPayloadTooLargeError } from '~/utils/toast-error-messages';
 
 import type { Route } from './+types/envelope.edit.$id';
 
@@ -326,7 +328,11 @@ const EnvelopeEditPage = ({ embedAuthoringOptions }: EnvelopeEditPageProps) => {
       toast({
         variant: 'destructive',
         title: t`Error`,
-        description: t`Failed to update envelope. Please try again.`,
+        // Embedded documents are submitted in one request, so all of their
+        // files together must fit in one upload.
+        description: isPayloadTooLargeError(err)
+          ? t`The files of this document are larger than ${APP_DOCUMENT_UPLOAD_SIZE_LIMIT} MB together, the most one upload can carry. Remove a file or use smaller files.`
+          : t`Failed to update envelope. Please try again.`,
       });
     }
 

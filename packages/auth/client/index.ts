@@ -386,7 +386,12 @@ export class AuthClient {
   };
 
   public oidc = {
-    signIn: async ({ redirectPath }: { redirectPath?: string } = {}) => {
+    /**
+     * Starts the OIDC sign-in and returns the provider URL without navigating, so a
+     * caller can decide when to go there (the sign-in route keeps its redirect screen
+     * up for a minimum time).
+     */
+    authorize: async ({ redirectPath }: { redirectPath?: string } = {}): Promise<string | null> => {
       const response = await this.client['oauth'].authorize.oidc.$post({ json: { redirectPath } });
 
       if (!response.ok) {
@@ -397,9 +402,14 @@ export class AuthClient {
 
       const data = await response.json();
 
+      return data.redirectUrl ?? null;
+    },
+    signIn: async ({ redirectPath }: { redirectPath?: string } = {}) => {
+      const redirectUrl = await this.oidc.authorize({ redirectPath });
+
       // Redirect to external OIDC provider URL.
-      if (data.redirectUrl) {
-        window.location.href = data.redirectUrl;
+      if (redirectUrl) {
+        window.location.href = redirectUrl;
       }
     },
     org: {

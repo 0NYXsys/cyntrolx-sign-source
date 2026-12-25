@@ -6,6 +6,13 @@ import {
 } from '@documenso/lib/constants/auth';
 import { formatEmbedAuthCompletePageUrl } from '@documenso/lib/constants/embed-auth';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import {
+  getOidcTenantSettings,
+  type OidcTenant,
+  readOidcTenant,
+} from '@documenso/lib/server-only/oidc-tenant/oidc-tenant-claims';
+import { provisionOidcTenant } from '@documenso/lib/server-only/oidc-tenant/provision-oidc-tenant';
+import { syncPlatformAdminRole } from '@documenso/lib/server-only/oidc-tenant/sync-platform-admin-role';
 import { getEmailBlocklistDomains } from '@documenso/lib/server-only/site-settings/get-email-blocklist-domains';
 import { onCreateUserHook } from '@documenso/lib/server-only/user/create-user';
 import { findUserByProvidedEmail } from '@documenso/lib/server-only/user/find-user-by-provided-email';
@@ -72,7 +79,7 @@ const handleOAuthCallback = async (options: HandleOAuthCallbackUrlOptions) => {
 
   const requestMeta = c.get('requestMetadata');
 
-  const { email, name, sub, accessToken, accessTokenExpiresAt, idToken, redirectPath } = await validateOauth({
+  const { email, name, sub, accessToken, accessTokenExpiresAt, idToken, redirectPath, claims } = await validateOauth({
     c,
     clientOptions,
   });
@@ -86,6 +93,48 @@ const handleOAuthCallback = async (options: HandleOAuthCallbackUrlOptions) => {
 
     return c.text('FORBIDDEN', 403);
   }
+
+  // CyntrolX Sign: tenant provisioning applies to the instance-wide OIDC provider only.
+  const tenantSettings = clientOptions.id === 'oidc' ? getOidcTenantSettings() : null;
+
+  let tenant: OidcTenant | null = null;
+
+  if (tenantSettings) {
+    try {
+      tenant = readOidcTenant(claims, tenantSettings);
+    } catch (err) {
+      logger.warn({ event: 'oidc_tenant.invalid_claim', error: err });
+
+      return redirectToSignInError(c, AuthenticationErrorCode.OidcTenantInvalid);
+    }
+
+    if (!tenant && tenantSettings.isRequired) {
+      return redirectToSignInError(c, AuthenticationErrorCode.OidcTenantMissing);
+    }
+  }
+
+  const provisionTenant = async (userId: number) => {
+    if (!tenant) {
+      return true;
+    }
+
+    return await provisionOidcTenant({ userId, tenant })
+      .then(() => true)
+      .catch((err) => {
+        logger.error({ event: 'oidc_tenant.provision_failed', tenant: tenant?.id, userId, error: err });
+
+        return false;
+      });
+  };
+
+  // CyntrolX Sign: the console's `cx_platform_admin` claim decides the instance
+  // role at every sign-in (promotion and demotion); workspace roles never do.
+  // A failure stops the sign-in rather than keep a stale admin role.
+  const syncInstanceRole = async (userId: number) => {
+    if (clientOptions.id === 'oidc') {
+      await syncPlatformAdminRole({ userId, claims });
+    }
+  };
 
   // Find the account if possible.
   const existingAccount = await prisma.account.findFirst({
@@ -104,6 +153,12 @@ const handleOAuthCallback = async (options: HandleOAuthCallbackUrlOptions) => {
 
   // Directly log in user if account already exists.
   if (existingAccount) {
+    if (!(await provisionTenant(existingAccount.user.id))) {
+      return redirectToSignInError(c, AuthenticationErrorCode.OidcTenantProvisioningFailed);
+    }
+
+    await syncInstanceRole(existingAccount.user.id);
+
     await onAuthorize({ userId: existingAccount.user.id }, c);
 
     return c.redirect(redirectPath, 302);
@@ -153,6 +208,12 @@ const handleOAuthCallback = async (options: HandleOAuthCallbackUrlOptions) => {
       }
     });
 
+    if (!(await provisionTenant(userWithSameEmail.id))) {
+      return redirectToSignInError(c, AuthenticationErrorCode.OidcTenantProvisioningFailed);
+    }
+
+    await syncInstanceRole(userWithSameEmail.id);
+
     await onAuthorize({ userId: userWithSameEmail.id }, c);
 
     return c.redirect(redirectPath, 302);
@@ -201,10 +262,17 @@ const handleOAuthCallback = async (options: HandleOAuthCallbackUrlOptions) => {
     return user;
   });
 
-  await onCreateUserHook(createdUser).catch((err) => {
+  // A tenant member works in the tenant's organisation, not in a personal one.
+  await onCreateUserHook(createdUser, { skipPersonalOrganisation: tenant !== null }).catch((err) => {
     // Todo: (RR7) Add logging.
     console.error(err);
   });
+
+  if (!(await provisionTenant(createdUser.id))) {
+    return redirectToSignInError(c, AuthenticationErrorCode.OidcTenantProvisioningFailed);
+  }
+
+  await syncInstanceRole(createdUser.id);
 
   await onAuthorize({ userId: createdUser.id }, c);
 
@@ -298,5 +366,6 @@ export const validateOauth = async (options: HandleOAuthCallbackUrlOptions) => {
     accessTokenExpiresAt,
     idToken,
     redirectPath,
+    claims,
   };
 };

@@ -6,7 +6,7 @@ import { NEXT_PUBLIC_WEBAPP_URL } from './app';
 export const SALT_ROUNDS = 12;
 
 export const IDENTITY_PROVIDER_NAME: Record<string, string> = {
-  DOCUMENSO: 'Documenso',
+  DOCUMENSO: 'CyntrolX Sign',
   GOOGLE: 'Google',
   MICROSOFT: 'Microsoft',
   OIDC: 'OIDC',
@@ -192,16 +192,21 @@ export const isSigninDisabledGlobally = (): boolean => {
  * Check if signin is enabled for the given provider.
  * The master switch takes precedence over the per-provider flags.
  */
-export const isSigninEnabledForProvider = (provider: 'email' | 'google' | 'microsoft' | 'oidc'): boolean => {
+export const isSigninEnabledForProvider = (
+  provider: 'email' | 'google' | 'microsoft' | 'oidc' | 'passkey',
+): boolean => {
   if (isSigninDisabledGlobally()) {
     return false;
   }
 
+  // `passkey` is a CyntrolX Sign addition: a passkey sign-in bypasses the identity
+  // provider, so an IdP-only instance must be able to switch it off.
   const flagMap = {
     email: 'NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNIN',
     google: 'NEXT_PUBLIC_DISABLE_GOOGLE_SIGNIN',
     microsoft: 'NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNIN',
     oidc: 'NEXT_PUBLIC_DISABLE_OIDC_SIGNIN',
+    passkey: 'NEXT_PUBLIC_DISABLE_PASSKEY_SIGNIN',
   } as const;
 
   return env(flagMap[provider]) !== 'true';

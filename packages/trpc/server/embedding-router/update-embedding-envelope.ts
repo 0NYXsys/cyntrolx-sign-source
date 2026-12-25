@@ -25,14 +25,14 @@ import { DocumentStatus, type EnvelopeContent, EnvelopeType, type OrganisationCl
 import pMap from 'p-map';
 import { match } from 'ts-pattern';
 
-import { procedure } from '../trpc';
+import { embeddingPresignProcedure } from '../trpc';
 import {
   type TUpdateEmbeddingEnvelopePayload,
   ZUpdateEmbeddingEnvelopeRequestSchema,
   ZUpdateEmbeddingEnvelopeResponseSchema,
 } from './update-embedding-envelope.types';
 
-export const updateEmbeddingEnvelopeRoute = procedure
+export const updateEmbeddingEnvelopeRoute = embeddingPresignProcedure
   .input(ZUpdateEmbeddingEnvelopeRequestSchema)
   .output(ZUpdateEmbeddingEnvelopeResponseSchema)
   .mutation(async ({ input, ctx }) => {

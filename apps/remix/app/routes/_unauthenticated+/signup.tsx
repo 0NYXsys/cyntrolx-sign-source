@@ -26,7 +26,11 @@ export function loader({ request }: Route.LoaderArgs) {
   const isAnySignupEnabled =
     isEmailPasswordSignupEnabled || isGoogleSignupEnabled || isMicrosoftSignupEnabled || isOidcSignupEnabled;
 
-  if (!isAnySignupEnabled) {
+  // OIDC creates the account on first sign-in, so an OIDC-only instance has no separate sign-up form.
+  const isOnlyOidcSignupEnabled =
+    isOidcSignupEnabled && !isEmailPasswordSignupEnabled && !isGoogleSignupEnabled && !isMicrosoftSignupEnabled;
+
+  if (!isAnySignupEnabled || isOnlyOidcSignupEnabled) {
     throw redirect('/signin');
   }
 

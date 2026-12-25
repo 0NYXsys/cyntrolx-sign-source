@@ -1,4 +1,35 @@
 @import "@documenso/ui/styles/theme.css";
+/* CyntrolX Sign token overrides. postcss-import drops an @import that follows other rules, so it lives here, after theme.css. */
+@import "@documenso/ui/styles/cyntrolx-theme.css";
+
+/* General Sans (CyntrolX brand typeface). Inter stays as the fallback for scripts it does not cover. */
+@font-face {
+  font-family: "GeneralSans";
+  src: url("/fonts/general-sans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GeneralSans";
+  src: url("/fonts/general-sans-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GeneralSans";
+  src: url("/fonts/general-sans-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GeneralSans";
+  src: url("/fonts/general-sans-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
 
 /* Inter Variable Fonts */
 @font-face {
@@ -64,7 +95,7 @@
 
 @layer base {
   :root {
-    --font-sans: "Inter";
+    --font-sans: "GeneralSans", "Inter";
     --font-signature: "Caveat";
     --font-noto: "Noto Sans", "Noto Sans Korean", "Noto Sans Japanese", "Noto Sans Chinese";
   }

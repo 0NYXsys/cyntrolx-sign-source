@@ -208,7 +208,7 @@ test.describe('AutoSave Fields Step', () => {
     await page.getByRole('combobox').first().click();
     await page.getByRole('option', { name: 'Recipient 1 (recipient1@documenso.com)' }).click();
 
-    await page.getByText('Signature').nth(1).click();
+    await page.getByText('Signature', { exact: true }).nth(1).click();
     await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
 
     await triggerAutosave(page);

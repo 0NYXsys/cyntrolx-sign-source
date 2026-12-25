@@ -1,0 +1,50 @@
+CyntrolX Sign
+=============
+
+CyntrolX Sign is a modified version of Documenso (https://github.com/documenso/documenso),
+an open-source document signing platform.
+
+  Original work:  Copyright (c) 2023 Documenso, Inc.
+  Modifications:  Copyright (c) 2026 CyntrolX
+
+This modified version was first prepared on 2026-11-14 from the upstream release
+tag v2.22.0 (commit d32d049165db230820465b4f566061ba8fa27012). Every change made
+since that tag is recorded in the git history of the `cyntrolx` branch and
+summarised in CHANGES.md.
+
+Licensing
+---------
+
+- Everything outside `packages/ee` is licensed under the GNU Affero General Public
+  License, version 3 (see LICENSE). The modifications made for CyntrolX Sign are
+  released under the same licence.
+- `packages/ee` is NOT open source. It remains under the Documenso Commercial
+  License (see packages/ee/LICENSE), is the property of Documenso, Inc., and is
+  carried in this tree unmodified only because core code imports from it. CyntrolX
+  Sign does not enable, extend or depend on any feature listed in
+  packages/ee/FEATURES; it runs without a licence key and with the related feature
+  flags off (see docs/cyntrolx/enterprise-features.md).
+
+Source code offer (AGPL-3.0, section 13)
+----------------------------------------
+
+Users who interact with a running CyntrolX Sign instance over a network are
+entitled to the Corresponding Source of the version they interact with. Each
+instance shows a "Source" link in the application footer and on the recipient
+signing page. The operator sets its target with the NEXT_PUBLIC_SOURCE_URL
+environment variable.
+
+Trademarks
+----------
+
+"Documenso" and the Documenso logo are trademarks of Documenso, Inc. They are
+used in this file, in licence files, in code comments and in package names only
+to identify the original work. CyntrolX Sign is not affiliated with, endorsed by
+or supported by Documenso, Inc.
+
+Third-party assets added by this modified version
+-------------------------------------------------
+
+- General Sans typeface (Indian Type Foundry, distributed by Fontshare) in
+  apps/remix/public/fonts/general-sans-*.woff2, used under the ITF Free Font
+  License. The font files are not covered by the AGPL.

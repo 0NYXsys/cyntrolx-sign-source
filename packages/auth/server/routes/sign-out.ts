@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { invalidateSessions, validateSessionToken } from '../lib/session/session';
 import { deleteEmbedSessionCookie, deleteSessionCookie, getSessionCookie } from '../lib/session/session-cookies';
+import { rejectInvalidBody } from '../lib/utils/reject-invalid-body';
 import type { HonoAuthContext } from '../types/context';
 
 const ZSignoutSessionSchema = z.object({
@@ -83,7 +84,7 @@ export const signOutRoute = new Hono<HonoAuthContext>()
 
     return c.status(200);
   })
-  .post('/signout-session', sValidator('json', ZSignoutSessionSchema), async (c) => {
+  .post('/signout-session', sValidator('json', ZSignoutSessionSchema, rejectInvalidBody), async (c) => {
     const metadata = c.get('requestMetadata');
 
     const { sessionId: sessionIdToRevoke } = c.req.valid('json');

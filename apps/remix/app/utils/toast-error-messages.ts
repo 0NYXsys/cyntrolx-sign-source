@@ -1,3 +1,4 @@
+import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/app';
 import { AppErrorCode } from '@documenso/lib/errors/app-error';
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
@@ -106,6 +107,29 @@ export const getSigningCompletionErrorMessage = (code: string): ToastMessageDesc
       title: msg`Something went wrong`,
       description: msg`We were unable to submit this document at this time. Please try again later.`,
     }));
+};
+
+/**
+ * Whether an upload was rejected for being larger than the server accepts in
+ * one request (HTTP 413). The body limit answers before tRPC, so the status is
+ * on the response rather than in a tRPC error code.
+ */
+export const isPayloadTooLargeError = (error: unknown): boolean => {
+  if (typeof error !== 'object' || error === null || (error as { name?: unknown }).name !== 'TRPCClientError') {
+    return false;
+  }
+
+  const { meta, data } = error as {
+    meta?: { response?: { status?: unknown } };
+    data?: { httpStatus?: unknown };
+  };
+
+  return meta?.response?.status === 413 || data?.httpStatus === 413;
+};
+
+export const UPLOAD_TOO_LARGE_ERROR_MESSAGE: ToastMessageDescriptor = {
+  title: msg`Upload too large`,
+  description: msg`One upload can carry at most ${APP_DOCUMENT_UPLOAD_SIZE_LIMIT} MB of files in total. Upload the files one at a time.`,
 };
 
 export const getUploadErrorMessage = (code: string): ToastMessageDescriptor => {

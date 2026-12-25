@@ -1,7 +1,11 @@
 import {
+  ABOUT_SIGNATURES_PATH,
+  formatPath,
   NEXT_PUBLIC_IMPRINT_URL,
   NEXT_PUBLIC_PRIVACY_POLICY_URL,
+  NEXT_PUBLIC_SOURCE_URL,
   NEXT_PUBLIC_TERMS_OF_SERVICE_URL,
+  OPEN_SOURCE_NOTICES_PATH,
 } from '@documenso/lib/constants/app';
 import { cn } from '@documenso/ui/lib/utils';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@documenso/ui/primitives/dropdown-menu';
@@ -77,6 +81,9 @@ const getPublicLegalLinks = () => {
     termsUrl ? { label: msg`Terms of Service`, href: termsUrl } : null,
     privacyUrl ? { label: msg`Privacy Policy`, href: privacyUrl } : null,
     imprintUrl ? { label: msg`Imprint`, href: imprintUrl } : null,
+    { label: msg`About signatures`, href: formatPath(ABOUT_SIGNATURES_PATH) },
+    // AGPL-3.0 section 13: every user interacting with the instance must be offered the source.
+    { label: msg`Source`, href: NEXT_PUBLIC_SOURCE_URL() ?? formatPath(OPEN_SOURCE_NOTICES_PATH) },
   ];
 
   return links.filter((link) => link !== null);

@@ -1,6 +1,7 @@
 import { useChildRouteFlags } from '@documenso/lib/client-only/hooks/use-child-route-flags';
 import { OrganisationProvider } from '@documenso/lib/client-only/providers/organisation';
 import { useSession } from '@documenso/lib/client-only/providers/session';
+import { isRecipientOnlyUser } from '@documenso/lib/constants/cyntrolx-access';
 import { getSiteSettings } from '@documenso/lib/server-only/site-settings/get-site-settings';
 import { SITE_SETTINGS_BANNER_ID } from '@documenso/lib/server-only/site-settings/schemas/banner';
 import { cn } from '@documenso/ui/lib/utils';
@@ -8,12 +9,13 @@ import { Button } from '@documenso/ui/primitives/button';
 import { msg } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { Link, Outlet } from 'react-router';
-
 import { AppBanner } from '~/components/general/app-banner';
 import { Header } from '~/components/general/app-header';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { OrganisationBillingBanner } from '~/components/general/organisations/organisation-billing-banner';
 import { OrganisationQuotaBanner } from '~/components/general/organisations/organisation-quota-banner';
+import { PublicLegalLinks } from '~/components/general/public-legal-links';
+import { RecipientHeader } from '~/components/general/recipient-header';
 import { VerifyEmailBanner } from '~/components/general/verify-email-banner';
 import { authenticatedMiddleware } from '~/middleware/authenticated';
 import { TeamProvider } from '~/providers/team';
@@ -45,6 +47,8 @@ export default function Layout({ loaderData, params, matches }: Route.ComponentP
   const { user, organisations } = useSession();
 
   const { layoutMode } = useChildRouteFlags();
+
+  const isRecipientOnly = isRecipientOnlyUser(user);
 
   const teamUrl = params.teamUrl;
   const orgUrl = params.orgUrl;
@@ -109,15 +113,15 @@ export default function Layout({ loaderData, params, matches }: Route.ComponentP
     <OrganisationProvider organisation={currentOrganisation}>
       <TeamProvider team={currentTeam || null}>
         <div className={cn({ 'md:flex md:h-dvh md:flex-col md:overflow-hidden': layoutMode === 'settings' })}>
-          <OrganisationBillingBanner />
+          {!isRecipientOnly && <OrganisationBillingBanner />}
 
-          <OrganisationQuotaBanner />
+          {!isRecipientOnly && <OrganisationQuotaBanner />}
 
           {!user.emailVerified && <VerifyEmailBanner email={user.email} />}
 
           {banner && !hideHeader && <AppBanner banner={banner} />}
 
-          {!hideHeader && <Header fullWidth={layoutMode === 'settings'} />}
+          {!hideHeader && (isRecipientOnly ? <RecipientHeader /> : <Header fullWidth={layoutMode === 'settings'} />)}
 
           <main
             className={cn({
@@ -127,6 +131,12 @@ export default function Layout({ loaderData, params, matches }: Route.ComponentP
           >
             <Outlet />
           </main>
+
+          {!hideHeader && layoutMode !== 'settings' && (
+            <footer className="border-border border-t py-6">
+              <PublicLegalLinks />
+            </footer>
+          )}
         </div>
       </TeamProvider>
     </OrganisationProvider>

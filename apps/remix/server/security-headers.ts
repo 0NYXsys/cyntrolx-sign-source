@@ -8,7 +8,7 @@ import type { HonoEnv } from './router';
  * Browsers ignore CSP and friends on non-document responses, so we skip
  * them to keep API/manifest/asset responses clean.
  */
-const NON_PAGE_PATH_REGEX = /^(\/api\/|\/ingest\/|\/__manifest|\/assets\/|\/apple-.*|\/favicon.*)/;
+const NON_PAGE_PATH_REGEX = /^(\/api\/|\/__manifest|\/assets\/|\/apple-.*|\/favicon.*)/;
 
 /**
  * Embed routes serve our white-label embed UI. Customers iframe these from
@@ -130,10 +130,36 @@ const classifyPath = (path: string): CspPathKind => {
 };
 
 /**
+ * No page uses these features. Embeds get the same policy: a customer page that
+ * frames us cannot delegate them to our document either.
+ */
+const PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), payment=()';
+
+/**
+ * `same-origin-allow-popups` keeps the handles to popups our pages open, but a
+ * page that sets it is put in a new browsing context group when a cross-origin
+ * page opens it, which severs that opener's handle and `window.opener`.
+ *
+ * - `embed-auth` must stay `unsafe-none`: the popup is opened from our iframe on
+ *   a customer's page and swaps the auth nonce with it through `window.opener`
+ *   (`use-embed-popup-auth.ts`, `embed+/auth+/popup.tsx`).
+ * - `embed` and `frameable` are integrated by customer pages. COOP is ignored
+ *   inside an iframe, so it would only ever act when a customer opens these
+ *   pages with `window.open`, and there it would cut the customer's handle.
+ * - Everything else (sign in, dashboard, settings, admin) is never opened by
+ *   another origin, so it gets the protection.
+ */
+const getCrossOriginOpenerPolicy = (kind: CspPathKind) => {
+  return kind === 'default' ? 'same-origin-allow-popups' : 'unsafe-none';
+};
+
+/**
  * Owns response security headers for page responses:
- * `Content-Security-Policy`, plus `Referrer-Policy` and
- * `X-Content-Type-Options` on embed routes (preserved from the per-route
- * `headers()` export this middleware replaces).
+ * `Content-Security-Policy`, `Referrer-Policy`, `Permissions-Policy` and
+ * `Cross-Origin-Opener-Policy`, plus `X-Content-Type-Options` on embed routes
+ * (preserved from the per-route `headers()` export this middleware replaces).
+ * `Strict-Transport-Security` and `X-Content-Type-Options` on every response
+ * come from the load balancer, not from here.
  *
  * Generates a per-request CSP nonce and stashes it on the Hono context so
  * `getLoadContext` (server/load-context.ts) can thread it into React
@@ -167,14 +193,13 @@ export const securityHeadersMiddleware = createMiddleware<HonoEnv>(async (c, nex
   const kind = classifyPath(path);
 
   c.res.headers.set('Content-Security-Policy', buildCspHeader({ nonce, kind }));
+  c.res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  c.res.headers.set('Permissions-Policy', PERMISSIONS_POLICY);
+  c.res.headers.set('Cross-Origin-Opener-Policy', getCrossOriginOpenerPolicy(kind));
 
   // Preserved from the per-route `headers()` export in
   // apps/remix/app/routes/embed+/_v0+/_layout.tsx, which has been removed.
   if (kind === 'embed' || kind === 'embed-auth') {
-    if (!c.res.headers.has('Referrer-Policy')) {
-      c.res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-    }
-
     if (!c.res.headers.has('X-Content-Type-Options')) {
       c.res.headers.set('X-Content-Type-Options', 'nosniff');
     }

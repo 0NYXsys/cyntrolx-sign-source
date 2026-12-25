@@ -5,14 +5,14 @@ import { mapSecondaryIdToTemplateId } from '@documenso/lib/utils/envelope';
 import { prisma } from '@documenso/prisma';
 import { EnvelopeType } from '@prisma/client';
 
-import { procedure } from '../trpc';
+import { embeddingPresignProcedure } from '../trpc';
 import {
   ZCreateEmbeddingTemplateRequestSchema,
   ZCreateEmbeddingTemplateResponseSchema,
 } from './create-embedding-template.types';
 
 // Todo: Envelopes - This only supports V1 documents/templates.
-export const createEmbeddingTemplateRoute = procedure
+export const createEmbeddingTemplateRoute = embeddingPresignProcedure
   .input(ZCreateEmbeddingTemplateRequestSchema)
   .output(ZCreateEmbeddingTemplateResponseSchema)
   .mutation(async ({ input, ctx: { req, metadata } }) => {

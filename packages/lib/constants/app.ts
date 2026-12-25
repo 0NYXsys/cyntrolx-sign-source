@@ -72,7 +72,37 @@ export const IS_DOCUMENSO_CLOUD = () => env('NEXT_PUBLIC_IS_DOCUMENSO_CLOUD') ==
 export const API_V2_BETA_URL = '/api/v2-beta';
 export const API_V2_URL = '/api/v2';
 
-export const SUPPORT_EMAIL = env('NEXT_PUBLIC_SUPPORT_EMAIL') ?? 'support@documenso.com';
+export const SUPPORT_EMAIL = env('NEXT_PUBLIC_SUPPORT_EMAIL') ?? 'contact@cyntrolx.com';
+
+export const BRAND_WEBSITE_URL = 'https://cyntrolx.com';
+
+/**
+ * Where the Corresponding Source of this instance is offered (AGPL-3.0 section 13).
+ * Unset means the public source repository of CyntrolX Sign. An operator who runs a
+ * modified build sets NEXT_PUBLIC_SOURCE_URL to the source of that build.
+ */
+export const DEFAULT_SOURCE_URL = 'https://github.com/0NYXsys/cyntrolx-sign-source';
+
+export const NEXT_PUBLIC_SOURCE_URL = (): string | undefined => env('NEXT_PUBLIC_SOURCE_URL') || DEFAULT_SOURCE_URL;
+
+export const OPEN_SOURCE_NOTICES_PATH = '/articles/open-source';
+export const ABOUT_SIGNATURES_PATH = '/articles/about-signatures';
+export const ENTERPRISE_FEATURES_NOTICE_PATH = '/articles/open-source#enterprise-features';
+
+/**
+ * Link into the operator's documentation site (`NEXT_PUBLIC_DOCS_URL`). There is
+ * no public CyntrolX Sign docs site by default, so links fall back to `fallback`
+ * or the support mailbox rather than to the upstream project's documentation.
+ */
+export const docsUrl = (path = '', fallback?: string) => {
+  const base = env('NEXT_PUBLIC_DOCS_URL');
+
+  if (!base) {
+    return fallback ?? `mailto:${SUPPORT_EMAIL}`;
+  }
+
+  return `${base.replace(/\/$/, '')}${path}`;
+};
 
 export const USE_INTERNAL_URL_BROWSERLESS = () => env('NEXT_PUBLIC_USE_INTERNAL_URL_BROWSERLESS') === 'true';
 
@@ -100,7 +130,7 @@ export const IS_AI_FEATURES_CONFIGURED = (): boolean => {
 export const NEXT_PRIVATE_USE_PLAYWRIGHT_PDF = () => env('NEXT_PRIVATE_USE_PLAYWRIGHT_PDF') === 'true';
 
 export const NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY = () => env('NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY');
-export const NEXT_PRIVATE_SIGNING_REASON = () => env('NEXT_PRIVATE_SIGNING_REASON') || 'Signed by Documenso';
+export const NEXT_PRIVATE_SIGNING_REASON = () => env('NEXT_PRIVATE_SIGNING_REASON') || 'Signed with CyntrolX Sign';
 
 export const NEXT_PRIVATE_SIGNING_TRANSPORT = () => env('NEXT_PRIVATE_SIGNING_TRANSPORT') || 'local';
 

@@ -3,9 +3,9 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
 
-import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
+import { Body, Container, Head, Html, Preview, Section, Text } from '../components';
 import { TemplateFooter } from '../template-components/template-footer';
+import { TemplateHeader } from '../template-components/template-header';
 
 export type OrganisationLimitsUpdatedEmailProps = {
   assetBaseUrl: string;
@@ -21,13 +21,13 @@ export const OrganisationLimitsUpdatedEmailTemplate = ({
   return (
     <Html>
       <Head />
-      <Body className="mx-auto my-auto font-sans">
+      <Body className="mx-auto my-auto bg-canvas px-3 py-8 font-sans">
         <Preview>{_(ORGANISATION_LIMITS_UPDATED_SUBJECT)}</Preview>
 
-        <Section className="bg-background text-muted-foreground">
-          <Container className="mx-auto mt-8 mb-2 max-w-xl rounded-lg border border-border border-solid p-2 backdrop-blur-sm">
-            <TemplateBrandingLogo assetBaseUrl={assetBaseUrl} className="mb-4 h-6 p-2" />
+        <Section className="text-muted-foreground">
+          <TemplateHeader assetBaseUrl={assetBaseUrl} />
 
+          <Container className="mx-auto mb-2 max-w-xl rounded-lg border border-card-border border-solid bg-card px-6 pt-6 pb-4">
             <Section className="p-2 text-muted-foreground">
               <Text className="text-center font-medium text-foreground text-lg">
                 {_(ORGANISATION_LIMITS_UPDATED_SUBJECT)}
@@ -53,8 +53,6 @@ export const OrganisationLimitsUpdatedEmailTemplate = ({
               </Text>
             </Section>
           </Container>
-
-          <Hr className="mx-auto mt-12 max-w-xl" />
 
           <Container className="mx-auto max-w-xl">
             <TemplateFooter isDocument={false} />

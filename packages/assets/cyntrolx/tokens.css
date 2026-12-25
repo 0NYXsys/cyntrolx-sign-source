@@ -1,0 +1,139 @@
+/* CyntrolX design tokens — extracted from cyntrolx.com (cyntrolx-web Worker), 2026-10-01.
+   Theme switch: <html data-theme="light|dark">. Light is default. */
+
+@font-face {
+  font-family: GeneralSans;
+  src: url(fonts/general-sans-400.woff2) format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: GeneralSans;
+  src: url(fonts/general-sans-500.woff2) format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: GeneralSans;
+  src: url(fonts/general-sans-600.woff2) format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: GeneralSans;
+  src: url(fonts/general-sans-700.woff2) format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  /* Brand */
+  --cx-violet: #713dff; /* primary brand + primary button */
+  --cx-violet-hover: #6230e7;
+  --cx-violet-soft: #9164e5; /* secondary violet, charts, icons */
+  --cx-violet-light: #b28fff; /* "X" in wordmark on dark, accents on dark */
+  --cx-lavender: #b59cf0; /* hero accent line on dark */
+  --cx-eyebrow: #7b60b2;
+  --cx-mint: #81dbc4; /* secondary accent: success, "proof", live */
+  --cx-mint-deep: #247c72;
+  --cx-red: #b73441; /* critical / destructive */
+
+  /* Neutrals (light) */
+  --background: #ffffff;
+  --ink: #191724; /* body text */
+  --muted: #696575; /* secondary text */
+  --line: #e4e1e9; /* borders, dividers */
+  --cream: #f5f4f8; /* alt section background */
+  --canvas: #faf9fc; /* light hero / diagram canvas */
+  --card: #ffffff;
+  --card-border: #e8e4ed;
+  --dark: #10101c; /* dark band sections */
+  --hero-dark: #11111f; /* dark hero background */
+
+  /* Diagram / context graph (exact live values) */
+  --cx-canvas: #faf9fc;
+  --cx-panel: #ffffff;
+  --cx-node: #ffffff;
+  --cx-node-active: #f0e9fc;
+  --cx-text: #292333;
+  --cx-secondary: #635a70;
+  --cx-border: #ded5e9;
+  --cx-wire: #b09acb;
+  --cx-accent: #7545b4;
+  --cx-logo: #6937a6; /* centre hub logo + light link color */
+  --cx-grid: #78539814;
+  --cx-shadow: #2b15430a;
+  --cx-hub: #f3eefb;
+
+  /* Isometric illustration */
+  --art-top: #ffffff;
+  --art-bottom: #eee8fa;
+  --art-side: #d6c7ed;
+  --art-shadow: #7955a51c;
+  --art-mint: #247c72;
+
+  /* Layout (measured on live site) */
+  --container: 1320px; /* gutters 50px desktop / 32px tablet / 21px mobile */
+  --header-max: 1420px;
+  --section-pad: 76px; /* 64px tablet, 50px mobile */
+
+  /* Gradients */
+  --cx-grad-brand: linear-gradient(90deg, #8c59ff, #59d4bf); /* violet → mint */
+  --cx-grad-violet: linear-gradient(125deg, #8752eb, #6540bb);
+  --cx-grad-glow: radial-gradient(#6e3cbc25, #0000 62%); /* hero glow, top-right */
+  --cx-grid-bg: linear-gradient(#aaa0cc08 1px, #0000 1px), linear-gradient(90deg, #aaa0cc08 1px, #0000 1px);
+
+  /* Type */
+  --font-sans: GeneralSans, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Shape & motion */
+  --radius-button: 5px;
+  --radius-card: 7px;
+  --radius-panel: 12px;
+  --radius-lg: 16px;
+  --shadow-lift: 0 24px 60px #1106271f;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #100e19;
+  --ink: #f1edf9;
+  --muted: #b2a9c5;
+  --line: #ffffff18;
+  --cream: #17131f;
+  --canvas: #17131f;
+  --card: #191523;
+  --card-border: #ffffff20;
+  --cx-canvas: #17131f;
+  --cx-panel: #1b1625;
+  --cx-node: #241c30;
+  --cx-node-active: #30213e;
+  --cx-text: #f3edf9;
+  --cx-secondary: #b9accb;
+  --cx-border: #493655;
+  --cx-wire: #72548b;
+  --cx-accent: #c6a4f2;
+  --cx-logo: #ffffff;
+  --cx-grid: #bea0e218;
+  --cx-shadow: #0002;
+  --cx-hub: #352347;
+  --cx-violet-accent: #c6a4f2;
+  --art-top: #3d2c55;
+  --art-bottom: #201829;
+  --art-side: #4c3565;
+  --art-shadow: #09040b66;
+  --art-mint: #86dcc4;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}

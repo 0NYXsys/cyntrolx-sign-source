@@ -22,7 +22,12 @@ import { ErrorCode as DropzoneErrorCode, type FileRejection, useDropzone } from 
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { useCurrentTeam } from '~/providers/team';
-import { getUploadErrorMessage } from '~/utils/toast-error-messages';
+import {
+  getUploadErrorMessage,
+  isPayloadTooLargeError,
+  UPLOAD_TOO_LARGE_ERROR_MESSAGE,
+} from '~/utils/toast-error-messages';
+import { uploadEnvelopeFiles } from '~/utils/upload-envelope-files';
 
 export interface EnvelopeDropZoneWrapperProps {
   children: ReactNode;
@@ -51,10 +56,16 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
   const { quota, remaining, refreshLimits, maximumEnvelopeItemCount } = useLimits();
 
   const { mutateAsync: createEnvelope } = trpc.envelope.create.useMutation();
+  const { mutateAsync: createEnvelopeItems } = trpc.envelope.item.createMany.useMutation();
 
   const isUploadDisabled = remaining.documents === 0 || !user.emailVerified;
 
   const onFileDrop = async (files: File[]) => {
+    // Every dropped file was rejected; `onFileDropRejected` explains why.
+    if (files.length === 0) {
+      return;
+    }
+
     if (isUploadDisabled && IS_BILLING_ENABLED()) {
       await navigate(`/o/${organisation.url}/settings/billing`);
       return;
@@ -72,32 +83,47 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
         },
       } satisfies TCreateEnvelopePayload;
 
-      const formData = new FormData();
-
-      formData.append('payload', JSON.stringify(payload));
-
-      for (const file of files) {
-        formData.append('files', file);
-      }
-
-      const { id } = await createEnvelope(formData);
+      // One request carries at most one maximum-size document, so several large
+      // files are sent in more than one request.
+      const { envelopeId, failedFiles, failedError } = await uploadEnvelopeFiles({
+        files,
+        payload,
+        createEnvelope,
+        createEnvelopeItems,
+      });
 
       void refreshLimits();
 
-      toast({
-        title: type === EnvelopeType.DOCUMENT ? t`Document uploaded` : t`Template uploaded`,
-        description:
-          type === EnvelopeType.DOCUMENT
-            ? t`Your document has been uploaded successfully.`
-            : t`Your template has been uploaded successfully.`,
-        duration: 5000,
-      });
+      if (failedFiles.length > 0) {
+        analytics.captureException(failedError, {
+          source: 'editor',
+          location: 'upload_document',
+        });
+
+        const fileNames = failedFiles.map((file) => `"${file.name}"`).join(', ');
+
+        toast({
+          title: t`Some files were not uploaded`,
+          description: t`We could not add ${fileNames}. Add them again from the editor.`,
+          variant: 'destructive',
+          duration: 10000,
+        });
+      } else {
+        toast({
+          title: type === EnvelopeType.DOCUMENT ? t`Document uploaded` : t`Template uploaded`,
+          description:
+            type === EnvelopeType.DOCUMENT
+              ? t`Your document has been uploaded successfully.`
+              : t`Your template has been uploaded successfully.`,
+          duration: 5000,
+        });
+      }
 
       const pathPrefix = type === EnvelopeType.DOCUMENT ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
 
       const aiQueryParam = team.preferences.aiFeaturesEnabled ? '?ai=true' : '';
 
-      await navigate(`${pathPrefix}/${id}/edit${aiQueryParam}`);
+      await navigate(`${pathPrefix}/${envelopeId}/edit${aiQueryParam}`);
     } catch (err) {
       const error = AppError.parseError(err);
 
@@ -106,7 +132,9 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
         location: 'upload_document',
       });
 
-      const errorMessage = getUploadErrorMessage(error.code);
+      const errorMessage = isPayloadTooLargeError(err)
+        ? UPLOAD_TOO_LARGE_ERROR_MESSAGE
+        : getUploadErrorMessage(error.code);
 
       toast({
         title: i18n._(errorMessage.title),

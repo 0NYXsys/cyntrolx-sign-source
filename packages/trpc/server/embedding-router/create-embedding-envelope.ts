@@ -2,13 +2,13 @@ import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { verifyEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/verify-embedding-presign-token';
 
 import { createEnvelopeRouteCaller } from '../envelope-router/create-envelope';
-import { procedure } from '../trpc';
+import { embeddingPresignProcedure } from '../trpc';
 import {
   ZCreateEmbeddingEnvelopeRequestSchema,
   ZCreateEmbeddingEnvelopeResponseSchema,
 } from './create-embedding-envelope.types';
 
-export const createEmbeddingEnvelopeRoute = procedure
+export const createEmbeddingEnvelopeRoute = embeddingPresignProcedure
   .input(ZCreateEmbeddingEnvelopeRequestSchema)
   .output(ZCreateEmbeddingEnvelopeResponseSchema)
   .mutation(async ({ input, ctx }) => {

@@ -3,6 +3,8 @@ import { auth } from '@documenso/auth/server';
 import { rejectEmbedSessionMiddleware } from '@documenso/auth/server/lib/session/embed-session-restrictions';
 import { csc } from '@documenso/ee/server-only/signing/csc/hono';
 import { jobsClient } from '@documenso/lib/jobs/client';
+import { createRequestBodyLimitMiddleware } from '@documenso/lib/server-only/body-limit/body-limit-middleware';
+import { createRequestInputGuardMiddleware } from '@documenso/lib/server-only/input-guard/input-guard-middleware';
 import { LicenseClient } from '@documenso/lib/server-only/license/license-client';
 import { createRateLimitMiddleware } from '@documenso/lib/server-only/rate-limit/rate-limit-middleware';
 import {
@@ -30,6 +32,7 @@ import { downloadRoute } from './api/download/download';
 import { filesRoute } from './api/files/files';
 import { type AppContext, appContext } from './context';
 import { csrfMiddleware } from './csrf-middleware';
+import { rejectRecipientOnlyUserMiddleware } from './cyntrolx-access';
 import { appMiddleware } from './middleware';
 import { securityHeadersMiddleware } from './security-headers';
 import { openApiTrpcServerHandler } from './trpc/hono-trpc-open-api';
@@ -68,8 +71,8 @@ app.use(contextStorage());
 app.use(appContext);
 
 /**
- * Emit response security headers (CSP with per-request nonce, plus
- * Referrer-Policy and X-Content-Type-Options on embed routes). Must run
+ * Emit page security headers (CSP with per-request nonce, Referrer-Policy,
+ * Permissions-Policy, Cross-Origin-Opener-Policy). Must run
  * after `contextStorage()` so the nonce is readable via `getContext()` from
  * `getLoadContext`, and before the React Router handler so the response
  * carries the header.
@@ -96,6 +99,16 @@ app.use(async (c, next) => {
   await next();
 });
 
+// Body size limits for `/api/*`: 413 before any handler, validator or tRPC reads
+// the body. Runs after the logger so rejections are logged with the request ID.
+// See `@documenso/lib/server-only/body-limit/body-limits.ts` for the per-route limits.
+app.use('*', createRequestBodyLimitMiddleware({ basePath }));
+
+// Shape limits for `/api/*` JSON inputs (depth, array length, keys, values,
+// string length), checked before anything parses or validates them. Must run
+// after the body limit. See `@documenso/lib/constants/request-input-limits.ts`.
+app.use('*', createRequestInputGuardMiddleware({ basePath }));
+
 // CSRF: mount on every route that accepts a session cookie. Must run after the logger.
 // Not mounted on `/api/v1` (Authorization header only, see `authenticatedMiddleware`),
 // `/api/jobs` (signature auth) or `/api/csc` (GET only).
@@ -110,6 +123,10 @@ app.use('/api/ai/*', csrfMiddleware);
 // (`getOptionalNonEmbedSession`) so embedded authoring on a host that also ran
 // embedded signing still falls through to its presign token.
 app.use('/api/ai/*', rejectEmbedSessionMiddleware);
+
+// CyntrolX Sign: uploading documents and AI field detection are authoring (admins only).
+app.use('/api/ai/*', rejectRecipientOnlyUserMiddleware);
+app.use('/api/files/upload-pdf', rejectRecipientOnlyUserMiddleware);
 
 // Apply cors and rate limits to API routes.
 app.use(`/api/v1/*`, cors());

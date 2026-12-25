@@ -1,3 +1,4 @@
+import { isSigninEnabledForProvider } from '@documenso/lib/constants/auth';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { rateLimitResponse } from '@documenso/lib/server-only/rate-limit/rate-limit-middleware';
 import { passkeyRateLimit } from '@documenso/lib/server-only/rate-limit/rate-limits';
@@ -14,7 +15,9 @@ import { isoBase64URL } from '@simplewebauthn/server/helpers';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 
+import { AuthenticationErrorCode } from '../lib/errors/error-codes';
 import { onAuthorize } from '../lib/utils/authorizer';
+import { rejectInvalidBody } from '../lib/utils/reject-invalid-body';
 import type { HonoAuthContext } from '../types/context';
 import { ZPasskeyAuthorizeSchema } from '../types/passkey';
 
@@ -22,7 +25,13 @@ export const passkeyRoute = new Hono<HonoAuthContext>()
   /**
    * Authorize endpoint.
    */
-  .post('/authorize', sValidator('json', ZPasskeyAuthorizeSchema), async (c) => {
+  .post('/authorize', sValidator('json', ZPasskeyAuthorizeSchema, rejectInvalidBody), async (c) => {
+    if (!isSigninEnabledForProvider('passkey')) {
+      throw new AppError(AuthenticationErrorCode.SigninDisabled, {
+        message: 'Passkey sign in is disabled',
+      });
+    }
+
     const requestMetadata = c.get('requestMetadata');
 
     const passkeyLimitResult = await passkeyRateLimit.check({

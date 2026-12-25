@@ -1,14 +1,11 @@
-# Report security vulnerabilities privately via GitHub Security Advisories (preferred).
-Contact: https://github.com/documenso/documenso/security/advisories/new
-
-# Alternatively, report critical issues privately by email.
-Contact: mailto:security@documenso.com
-
-# Security policy
-Policy: https://github.com/documenso/documenso/security/policy
-
-# General (non-security) issues
-Contact: https://github.com/documenso/documenso/issues/new?assignees=&labels=bug&projects=&template=bug-report.yml
-
+Contact: mailto:security@cyntrolx.com
+Contact: mailto:contact@cyntrolx.com
+Contact: https://cyntrolx.com/contact?interest=Security%20report
+Expires: 2027-11-17T00:00:00Z
 Preferred-Languages: en
-Canonical: https://documenso.com/.well-known/security.txt
+Canonical: https://sign.cyntrolx.com/.well-known/security.txt
+Policy: https://cyntrolx.com/.well-known/cyntrolx-security-policy.txt
+
+# Please use the subject Security report. Include the affected URL, minimal
+# reproduction, impact and your contact details. Do not send passwords,
+# customer data or destructive payloads. No response SLA or bounty is implied.

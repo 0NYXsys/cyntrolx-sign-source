@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 
 import { fetchWithTimeout } from '../../utils/timeout';
 import { assertNotPrivateUrl } from './assert-webhook-url';
+import { webhookSignatureHeaders } from './sign-webhook-payload';
 
 const WEBHOOK_TIMEOUT_MS = 10_000;
 
@@ -30,14 +31,18 @@ export const executeWebhookCall = async (options: {
   try {
     await assertNotPrivateUrl(url);
 
+    // The exact bytes that are sent are the bytes that are signed (sign-webhook-payload.ts).
+    const rawBody = JSON.stringify(body);
+
     const response = await fetchWithTimeout(url, {
       method: 'POST',
-      body: JSON.stringify(body),
+      body: rawBody,
       redirect: 'manual',
       timeoutMs: WEBHOOK_TIMEOUT_MS,
       headers: {
         'Content-Type': 'application/json',
         'X-Documenso-Secret': secret ?? '',
+        ...webhookSignatureHeaders({ secret, rawBody }),
       },
     });
 

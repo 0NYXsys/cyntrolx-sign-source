@@ -7,6 +7,7 @@ import * as ReactEmail from '@react-email/render';
 
 import { Tailwind } from './components';
 import { BrandingProvider, type BrandingSettings } from './providers/branding';
+import { CYNTROLX_EMAIL_COLORS } from './template-components/cyntrolx-email';
 
 export type RenderOptions = ReactEmail.Options & {
   branding?: BrandingSettings;
@@ -54,27 +55,46 @@ const buildEmailColors = (brandingColors?: EmailBrandingColors): Record<string, 
     'destructive-foreground': c.destructiveForeground,
     warning: c.warning,
     border: c.border,
+    // The CyntrolX e-mail frame: a white card on #f5f4f8. A tenant with its own colours keeps one
+    // background for page and card, as before.
+    canvas: brandingColors ? c.background : CYNTROLX_EMAIL_COLORS.canvas,
+    card: brandingColors ? c.background : CYNTROLX_EMAIL_COLORS.card,
+    'card-border': brandingColors ? c.border : CYNTROLX_EMAIL_COLORS.cardBorder,
   };
 };
+
+/**
+ * The Tailwind theme of every e-mail, the same for `render` and `renderWithI18N`: the colour tokens,
+ * 8px cards and 5px buttons (templates use rounded-lg and rounded-md), Helvetica/Arial (no web font
+ * in e-mail) and the type scale of the CyntrolX e-mail design (15px body, 22px headings).
+ */
+const buildEmailTailwindConfig = (brandingColors?: EmailBrandingColors) => ({
+  theme: {
+    extend: {
+      colors: buildEmailColors(brandingColors),
+      borderRadius: {
+        lg: '8px',
+        md: '5px',
+      },
+      fontFamily: {
+        sans: ['Helvetica', 'Arial', 'sans-serif'],
+      },
+      fontSize: {
+        xs: ['12px', '1.6'],
+        sm: ['14px', '1.5'],
+        base: ['15px', '1.6'],
+        lg: ['22px', '1.3'],
+      },
+    },
+  },
+});
 
 export const render = async (element: React.ReactNode, options?: RenderOptions) => {
   const { branding, ...otherOptions } = options ?? {};
 
-  const tailwindColors = buildEmailColors(branding?.brandingColors);
-
   return ReactEmail.render(
     <BrandingProvider branding={branding}>
-      <Tailwind
-        config={{
-          theme: {
-            extend: {
-              colors: tailwindColors,
-            },
-          },
-        }}
-      >
-        {element}
-      </Tailwind>
+      <Tailwind config={buildEmailTailwindConfig(branding?.brandingColors)}>{element}</Tailwind>
     </BrandingProvider>,
     otherOptions,
   );
@@ -87,22 +107,10 @@ export const renderWithI18N = async (element: React.ReactNode, options?: RenderO
     throw new Error('i18n is required');
   }
 
-  const tailwindColors = buildEmailColors(branding?.brandingColors);
-
   return ReactEmail.render(
     <I18nProvider i18n={i18n}>
       <BrandingProvider branding={branding}>
-        <Tailwind
-          config={{
-            theme: {
-              extend: {
-                colors: tailwindColors,
-              },
-            },
-          }}
-        >
-          {element}
-        </Tailwind>
+        <Tailwind config={buildEmailTailwindConfig(branding?.brandingColors)}>{element}</Tailwind>
       </BrandingProvider>
     </I18nProvider>,
     otherOptions,

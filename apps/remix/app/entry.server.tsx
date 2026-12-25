@@ -9,9 +9,9 @@ import type { RenderToPipeableStreamOptions } from 'react-dom/server';
 import { renderToPipeableStream } from 'react-dom/server';
 import type { EntryContext, RouterContextProvider } from 'react-router';
 import { ServerRouter } from 'react-router';
-
+import { getRequestNonce } from '../server/load-context';
 import { langCookie } from './storage/lang-cookie.server';
-import { nonceContext } from './utils/nonce';
+import { DocumentNonceContext, nonceContext } from './utils/nonce';
 
 export const streamTimeout = 5_000;
 
@@ -34,7 +34,9 @@ export default async function handleRequest(
   // scripts it injects (route manifest, hydration data, module preloads).
   // The same nonce is also exposed to the React tree via the root loader so
   // our own inline scripts/styles can carry it.
-  const nonce = loadContext.get(nonceContext) || undefined;
+  // An address that matches no route skips the root route's middleware, so the context holds no nonce there: the one the
+  // Content-Security-Policy header was built with (securityHeadersMiddleware, for every request) is read from Hono instead.
+  const nonce = loadContext.get(nonceContext) || getRequestNonce() || undefined;
 
   return new Promise((resolve, reject) => {
     let shellRendered = false;
@@ -47,7 +49,9 @@ export default async function handleRequest(
 
     const { pipe, abort } = renderToPipeableStream(
       <I18nProvider i18n={i18n}>
-        <ServerRouter context={routerContext} url={request.url} nonce={nonce} />
+        <DocumentNonceContext.Provider value={nonce}>
+          <ServerRouter context={routerContext} url={request.url} nonce={nonce} />
+        </DocumentNonceContext.Provider>
       </I18nProvider>,
       {
         nonce,

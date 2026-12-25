@@ -1,4 +1,3 @@
-import communityCardsImage from '@documenso/assets/images/community-cards.png';
 import { authClient } from '@documenso/auth/client';
 import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import {
@@ -33,7 +32,7 @@ import { FcGoogle } from 'react-icons/fc';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 
-import { UserProfileTimur } from '~/components/general/user-profile-timur';
+import { BrandingLogo } from '~/components/general/branding-logo';
 
 export const ZSignUpFormSchema = z
   .object({
@@ -56,6 +55,9 @@ export const ZSignUpFormSchema = z
 export const SIGNUP_ERROR_MESSAGES: Record<string, MessageDescriptor> = {
   SIGNUP_DISABLED: msg`Signup is currently disabled or not available for your email domain.`,
   SIGNUP_DISPOSABLE_EMAIL: msg`Disposable email addresses are not allowed. Please sign up with a permanent email address.`,
+  OIDC_TENANT_MISSING: msg`Your account is not assigned to a workspace yet. Ask your administrator to assign you to one, then sign in again.`,
+  OIDC_TENANT_INVALID: msg`Your identity provider sent a workspace assignment that cannot be used. Ask your administrator to check it.`,
+  OIDC_TENANT_PROVISIONING_FAILED: msg`We could not set up your workspace. Try signing in again. If it keeps failing, contact your administrator.`,
   [AppErrorCode.ALREADY_EXISTS]: msg`We were unable to create your account. If you already have an account, try signing in instead.`,
   [AppErrorCode.INVALID_REQUEST]: msg`We were unable to create your account. Please review the information you provided and try again.`,
 };
@@ -222,28 +224,16 @@ export const SignUpForm = ({
 
   return (
     <div className={cn('flex justify-center gap-x-12', className)}>
-      <div className="relative hidden flex-1 overflow-hidden rounded-xl border border-border xl:flex">
-        <div className="absolute -inset-8 -z-[2] backdrop-blur">
-          <img
-            src={communityCardsImage}
-            alt="community-cards"
-            className="h-full w-full object-cover dark:brightness-95 dark:contrast-[70%] dark:invert"
-          />
-        </div>
+      <div className="relative hidden flex-1 flex-col justify-end overflow-hidden rounded-xl border border-border bg-widget p-10 xl:flex">
+        <BrandingLogo className="absolute top-10 left-10 h-7 w-auto" />
 
-        <div className="absolute -inset-8 -z-[1] bg-background/50 backdrop-blur-[2px]" />
+        <p className="max-w-md font-medium text-3xl tracking-tight">
+          <Trans>Send documents for signature. Keep the evidence.</Trans>
+        </p>
 
-        <div className="relative flex h-full w-full flex-col items-center justify-evenly">
-          <div className="rounded-2xl border bg-background px-4 py-1 font-medium text-sm">
-            <Trans>User profiles are here!</Trans>
-          </div>
-
-          <div className="w-full max-w-md">
-            <UserProfileTimur rows={2} className="rounded-2xl border border-border bg-background shadow-md" />
-          </div>
-
-          <div />
-        </div>
+        <p className="mt-4 max-w-md text-muted-foreground">
+          <Trans>Every completed document carries a tamper-evident seal and a full audit trail.</Trans>
+        </p>
       </div>
 
       <div className="relative z-10 flex min-h-[min(850px,80vh)] w-full max-w-lg flex-col rounded-xl border border-border bg-neutral-100 p-6 dark:bg-background">

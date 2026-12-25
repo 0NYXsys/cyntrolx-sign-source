@@ -7,6 +7,7 @@ import { prisma } from '@documenso/prisma';
 import { sValidator } from '@hono/standard-validator';
 import type { Prisma } from '@prisma/client';
 import { Hono } from 'hono';
+import { createMiddleware } from 'hono/factory';
 
 import type { HonoEnv } from '../../router';
 import { checkEnvelopeFileAccess, handleEnvelopeItemFileRequest, resolveFileUploadUserId } from './files.helpers';
@@ -24,19 +25,35 @@ import getDataContentImageByTokenRoute from './routes/get-data-content-image-by-
 import getEnvelopeItemPdfRoute from './routes/get-envelope-item-pdf';
 import getEnvelopeItemPdfByTokenRoute from './routes/get-envelope-item-pdf-by-token';
 
+/**
+ * Resolves the uploader from the session cookie, presign token or query token
+ * before anything reads the body, so an unauthenticated request is turned away
+ * without its file (up to a full document) being read or parsed.
+ */
+const requireFileUploadUser = createMiddleware<HonoEnv>(async (c, next) => {
+  let userId: number | null;
+
+  try {
+    userId = await resolveFileUploadUserId(c);
+  } catch (error) {
+    console.error('Upload failed:', error);
+    return c.json({ error: 'Upload failed' }, 500);
+  }
+
+  if (!userId) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+
+  await next();
+});
+
 export const filesRoute = new Hono<HonoEnv>()
   /**
    * Uploads a document file to the appropriate storage location and creates
    * a document data record.
    */
-  .post('/upload-pdf', sValidator('form', ZUploadPdfRequestSchema), async (c) => {
+  .post('/upload-pdf', requireFileUploadUser, sValidator('form', ZUploadPdfRequestSchema), async (c) => {
     try {
-      const userId = await resolveFileUploadUserId(c);
-
-      if (!userId) {
-        return c.json({ error: 'Unauthorized' }, 401);
-      }
-
       const { file } = c.req.valid('form');
 
       if (!file) {

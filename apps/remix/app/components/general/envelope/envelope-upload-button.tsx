@@ -20,7 +20,12 @@ import { ErrorCode as DropzoneErrorCode, type FileRejection } from 'react-dropzo
 import { useNavigate } from 'react-router';
 
 import { useCurrentTeam } from '~/providers/team';
-import { getUploadErrorMessage } from '~/utils/toast-error-messages';
+import {
+  getUploadErrorMessage,
+  isPayloadTooLargeError,
+  UPLOAD_TOO_LARGE_ERROR_MESSAGE,
+} from '~/utils/toast-error-messages';
+import { uploadEnvelopeFiles } from '~/utils/upload-envelope-files';
 
 export type EnvelopeUploadButtonProps = {
   className?: string;
@@ -49,6 +54,7 @@ export const EnvelopeUploadButton = ({ className, type, folderId }: EnvelopeUplo
   const [isLoading, setIsLoading] = useState(false);
 
   const { mutateAsync: createEnvelope } = trpc.envelope.create.useMutation();
+  const { mutateAsync: createEnvelopeItems } = trpc.envelope.item.createMany.useMutation();
 
   const disabledMessage = useMemo(() => {
     if (organisation.subscription && remaining.documents === 0) {
@@ -79,18 +85,18 @@ export const EnvelopeUploadButton = ({ className, type, folderId }: EnvelopeUplo
         },
       } satisfies TCreateEnvelopePayload;
 
-      const formData = new FormData();
+      // One request carries at most one maximum-size document, so several large
+      // files are sent in more than one request.
+      const { envelopeId, failedFiles, failedError } = await uploadEnvelopeFiles({
+        files,
+        payload,
+        createEnvelope: async (formData) =>
+          await createEnvelope(formData).catch((error) => {
+            console.error(error);
 
-      formData.append('payload', JSON.stringify(payload));
-
-      for (const file of files) {
-        formData.append('files', file);
-      }
-
-      const { id } = await createEnvelope(formData).catch((error) => {
-        console.error(error);
-
-        throw error;
+            throw error;
+          }),
+        createEnvelopeItems,
       });
 
       void refreshLimits();
@@ -99,7 +105,27 @@ export const EnvelopeUploadButton = ({ className, type, folderId }: EnvelopeUplo
 
       const aiQueryParam = team.preferences.aiFeaturesEnabled ? '?ai=true' : '';
 
-      await navigate(`${pathPrefix}/${id}/edit${aiQueryParam}`);
+      await navigate(`${pathPrefix}/${envelopeId}/edit${aiQueryParam}`);
+
+      if (failedFiles.length > 0) {
+        console.error(failedError);
+
+        analytics.captureException(failedError, {
+          source: 'editor',
+          location: 'upload_document',
+        });
+
+        const fileNames = failedFiles.map((file) => `"${file.name}"`).join(', ');
+
+        toast({
+          title: t`Some files were not uploaded`,
+          description: t`We could not add ${fileNames}. Add them again from the editor.`,
+          variant: 'destructive',
+          duration: 10000,
+        });
+
+        return;
+      }
 
       toast({
         title: type === EnvelopeType.DOCUMENT ? t`Document uploaded` : t`Template uploaded`,
@@ -119,7 +145,9 @@ export const EnvelopeUploadButton = ({ className, type, folderId }: EnvelopeUplo
         location: 'upload_document',
       });
 
-      const errorMessage = getUploadErrorMessage(error.code);
+      const errorMessage = isPayloadTooLargeError(err)
+        ? UPLOAD_TOO_LARGE_ERROR_MESSAGE
+        : getUploadErrorMessage(error.code);
 
       toast({
         title: i18n._(errorMessage.title),

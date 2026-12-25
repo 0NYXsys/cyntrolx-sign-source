@@ -1,3 +1,4 @@
+import { docsUrl, NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { trpc } from '@documenso/trpc/react';
 import type { TGetApiTokensResponse } from '@documenso/trpc/server/api-token-router/get-api-tokens.types';
 import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/alert';
@@ -105,7 +106,7 @@ export default function ApiTokensPage() {
             Create and manage API tokens. See our{' '}
             <a
               className="text-primary underline"
-              href={'https://docs.documenso.com/developers/public-api'}
+              href={docsUrl('/developers/public-api', `${NEXT_PUBLIC_WEBAPP_URL()}/api/v2/openapi.json`)}
               target="_blank"
               rel="noopener"
             >

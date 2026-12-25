@@ -10,7 +10,7 @@ import { getOrganisationSession } from '@documenso/trpc/server/organisation-rout
 import { Toaster } from '@documenso/ui/primitives/toaster';
 import { TooltipProvider } from '@documenso/ui/primitives/tooltip';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
-import { useEffect } from 'react';
+import { useContext, useEffect } from 'react';
 import {
   data,
   isRouteErrorResponse,
@@ -22,7 +22,7 @@ import {
   useLoaderData,
   useMatches,
 } from 'react-router';
-import { PreventFlashOnWrongTheme, ThemeProvider, useTheme } from 'remix-themes';
+import { PreventFlashOnWrongTheme, Theme, ThemeProvider, useTheme } from 'remix-themes';
 import { nonceMiddleware } from '~/middleware/nonce';
 import type { Route } from './+types/root';
 import stylesheet from './app.css?url';
@@ -31,8 +31,9 @@ import { UserPreferencesProvider } from './providers/user-preferences';
 import { langCookie } from './storage/lang-cookie.server';
 import { themeSessionResolver } from './storage/theme-session.server';
 import { userPreferencesCookie } from './storage/user-preferences-cookie.server';
+import { getCxAnalytics } from './utils/cx-analytics.server';
 import { appMetaTags } from './utils/meta';
-import { nonce, nonceContext } from './utils/nonce';
+import { DocumentNonceContext, nonce, nonceContext } from './utils/nonce';
 import { parseUserPreferences } from './utils/user-preferences';
 
 export const middleware = [nonceMiddleware];
@@ -76,7 +77,8 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   return data(
     {
       lang,
-      theme: getTheme(),
+      // CyntrolX Sign is dark by default; an explicit choice (theme cookie) still wins.
+      theme: getTheme() ?? Theme.DARK,
       disableAnimations,
       userPreferences,
       basePath: getBasePath(),
@@ -92,6 +94,8 @@ export async function loader({ context, request }: Route.LoaderArgs) {
           }
         : null,
       publicEnv: createPublicEnv(),
+      // CyntrolX Analytics: tag source, site key and (signed in) a ten-minute identity token. Null when not configured.
+      analytics: getCxAnalytics(request, session.isAuthenticated ? session.user : null),
     },
     {
       headers: {
@@ -118,9 +122,13 @@ export function LayoutContent({ children }: { children: React.ReactNode }) {
     lang,
     disableAnimations,
     userPreferences,
-    nonce: cspNonce,
+    nonce: loaderNonce,
     ...data
   } = useLoaderData<typeof loader>() || {};
+
+  // No loader data on an address that matches no route (404): the document-level nonce keeps its scripts runnable.
+  const documentNonce = useContext(DocumentNonceContext);
+  const cspNonce = loaderNonce || documentNonce;
 
   const [theme] = useTheme();
 
@@ -163,6 +171,18 @@ export function LayoutContent({ children }: { children: React.ReactNode }) {
 
         {/* Fix: https://stackoverflow.com/questions/21147149/flash-of-unstyled-content-fouc-in-firefox-only-is-ff-slow-renderer */}
         <script nonce={nonce(cspNonce)}>0</script>
+
+        {/* CyntrolX Analytics. data-mode="app": element names only, never text. The nonce lets it pass 'strict-dynamic'. */}
+        {data.analytics && (
+          <script
+            defer
+            nonce={nonce(cspNonce)}
+            src={data.analytics.src}
+            data-site={data.analytics.siteKey}
+            data-mode="app"
+            data-identity={data.analytics.identity ?? undefined}
+          />
+        )}
       </head>
       <body className={isRecipientRoute ? 'documenso-branded' : undefined}>
         {/* Global license banner currently disabled. Need to wait until after a few releases. */}
@@ -171,7 +191,7 @@ export function LayoutContent({ children }: { children: React.ReactNode }) {
             <div className="mx-auto flex h-auto max-w-screen-xl items-center justify-center px-4 py-3 text-sm font-medium">
               <div className="flex items-center">
                 <AlertTriangleIcon className="mr-2 h-4 w-4" />
-                <Trans>This is an expired license instance of Documenso</Trans>
+                <Trans>This is an expired license instance of CyntrolX Sign</Trans>
               </div>
             </div>
           </div>

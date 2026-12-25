@@ -9,7 +9,7 @@ export const getTemplatesByIdsMeta: TrpcRouteMeta = {
     path: '/template/get-many',
     summary: 'Get multiple templates',
     description:
-      'Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Retrieve multiple templates by their IDs',
+      'Deprecated: this endpoint is being replaced by the Envelope API. See the Envelope API section of this reference for the migration guide. Retrieve multiple templates by their IDs',
     tags: ['Template'],
     deprecated: true,
   },

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { GoogleAuthOptions, MicrosoftAuthOptions, OidcAuthOptions } from '../config';
 import { handleOAuthAuthorizeUrl } from '../lib/utils/handle-oauth-authorize-url';
 import { getOrganisationAuthenticationPortalOptions } from '../lib/utils/organisation-portal';
+import { rejectInvalidBody } from '../lib/utils/reject-invalid-body';
 import type { HonoAuthContext } from '../types/context';
 
 const ZOAuthAuthorizeSchema = z.object({
@@ -15,7 +16,7 @@ export const oauthRoute = new Hono<HonoAuthContext>()
   /**
    * Google authorize endpoint.
    */
-  .post('/authorize/google', sValidator('json', ZOAuthAuthorizeSchema), async (c) => {
+  .post('/authorize/google', sValidator('json', ZOAuthAuthorizeSchema, rejectInvalidBody), async (c) => {
     const { redirectPath } = c.req.valid('json');
 
     return handleOAuthAuthorizeUrl({
@@ -28,7 +29,7 @@ export const oauthRoute = new Hono<HonoAuthContext>()
   /**
    * Microsoft authorize endpoint.
    */
-  .post('/authorize/microsoft', sValidator('json', ZOAuthAuthorizeSchema), async (c) => {
+  .post('/authorize/microsoft', sValidator('json', ZOAuthAuthorizeSchema, rejectInvalidBody), async (c) => {
     const { redirectPath } = c.req.valid('json');
 
     return handleOAuthAuthorizeUrl({
@@ -41,7 +42,7 @@ export const oauthRoute = new Hono<HonoAuthContext>()
   /**
    * OIDC authorize endpoint.
    */
-  .post('/authorize/oidc', sValidator('json', ZOAuthAuthorizeSchema), async (c) => {
+  .post('/authorize/oidc', sValidator('json', ZOAuthAuthorizeSchema, rejectInvalidBody), async (c) => {
     const { redirectPath } = c.req.valid('json');
 
     return handleOAuthAuthorizeUrl({

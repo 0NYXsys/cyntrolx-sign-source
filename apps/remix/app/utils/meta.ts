@@ -3,32 +3,28 @@ import { i18n, type MessageDescriptor } from '@lingui/core';
 
 export const appMetaTags = (title?: MessageDescriptor) => {
   const description =
-    'Join Documenso, the open signing infrastructure, and get a 10x better signing experience. Pricing starts at $30/mo. forever! Sign in now and enjoy a faster, smarter, and more beautiful document signing process. Integrates with your favorite tools, customizable, and expandable. Support our mission and become a part of our open-source community.';
+    'CyntrolX Sign: send documents for electronic signature and keep the evidence. Every completed document carries a tamper-evident seal and a full audit trail.';
 
   return [
     {
-      title: title ? `${i18n._(title)} - Documenso` : 'Documenso',
+      title: title ? `${i18n._(title)} - CyntrolX Sign` : 'CyntrolX Sign',
     },
     {
       name: 'description',
       content: description,
     },
     {
-      name: 'keywords',
-      content:
-        'Documenso, open source, DocuSign alternative, document signing, open signing infrastructure, open-source community, fast signing, beautiful signing, smart templates',
-    },
-    {
       name: 'author',
-      content: 'Documenso, Inc.',
+      content: 'CyntrolX',
     },
     {
+      // A signing workspace has nothing to offer a crawler.
       name: 'robots',
-      content: 'index, follow',
+      content: 'noindex, nofollow',
     },
     {
       property: 'og:title',
-      content: 'Documenso - The Open Source DocuSign Alternative',
+      content: 'CyntrolX Sign',
     },
     {
       property: 'og:description',
@@ -45,10 +41,6 @@ export const appMetaTags = (title?: MessageDescriptor) => {
     {
       name: 'twitter:card',
       content: 'summary_large_image',
-    },
-    {
-      name: 'twitter:site',
-      content: '@documenso',
     },
     {
       name: 'twitter:description',

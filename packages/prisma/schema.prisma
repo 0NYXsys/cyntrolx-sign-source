@@ -904,6 +904,8 @@ model Organisation {
   organisationAuthenticationPortalId String                           @unique
   organisationAuthenticationPortal   OrganisationAuthenticationPortal @relation(fields: [organisationAuthenticationPortalId], references: [id])
 
+  oidcTenant OidcTenant?
+
   @@index([name])
   @@index([ownerUserId])
 }
@@ -1119,6 +1121,8 @@ model Team {
 
   teamGlobalSettingsId String             @unique
   teamGlobalSettings   TeamGlobalSettings @relation(fields: [teamGlobalSettingsId], references: [id], onDelete: Cascade)
+
+  oidcTenant OidcTenant?
 
   @@index([name])
   @@index([organisationId])
@@ -1350,4 +1354,18 @@ model RateLimit {
 
   @@id([key, action, bucket])
   @@index([createdAt])
+}
+
+/// CyntrolX Sign: links the value of the OIDC tenant claim to the organisation and team that
+/// users carrying it are provisioned into. See packages/lib/server-only/oidc-tenant.
+model OidcTenant {
+  tenant    String   @id
+  createdAt DateTime @default(now())
+
+  organisationId String       @unique
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+
+  /// Null once the team has been deleted; the next sign-in from the tenant recreates it.
+  teamId Int?  @unique
+  team   Team? @relation(fields: [teamId], references: [id], onDelete: SetNull)
 }

@@ -1,5 +1,6 @@
 import { prisma } from '@documenso/prisma';
 
+import { ADMIN_ONLY_MESSAGE, isRecipientOnlyUser } from '../../constants/cyntrolx-access';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { logger } from '../../utils/logger';
 import { hashString } from '../auth/hash';
@@ -37,6 +38,7 @@ export const getApiTokenByToken = async ({ token, bypassRateLimit = false }: Get
                   name: true,
                   email: true,
                   disabled: true,
+                  roles: true,
                 },
               },
             },
@@ -49,6 +51,7 @@ export const getApiTokenByToken = async ({ token, bypassRateLimit = false }: Get
           name: true,
           email: true,
           disabled: true,
+          roles: true,
         },
       },
     },
@@ -96,6 +99,16 @@ export const getApiTokenByToken = async ({ token, bypassRateLimit = false }: Get
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: 'Invalid token',
       statusCode: 401,
+    });
+  }
+
+  // CyntrolX Sign: API access (v1, v2, downloads, presign tokens, Zapier) is
+  // authoring, which is reserved for platform administrators. A token whose
+  // owner was demoted stops working without being deleted.
+  if (isRecipientOnlyUser(user)) {
+    throw new AppError(AppErrorCode.FORBIDDEN, {
+      message: ADMIN_ONLY_MESSAGE,
+      statusCode: 403,
     });
   }
 

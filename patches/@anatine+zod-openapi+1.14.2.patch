@@ -1,0 +1,15 @@
+diff --git a/node_modules/@anatine/zod-openapi/src/lib/zod-openapi.js b/node_modules/@anatine/zod-openapi/src/lib/zod-openapi.js
+index cc71afb..986ae9a 100644
+--- a/node_modules/@anatine/zod-openapi/src/lib/zod-openapi.js
++++ b/node_modules/@anatine/zod-openapi/src/lib/zod-openapi.js
+@@ -1,7 +1,9 @@
+ "use strict";
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.generateSchema = exports.extendApi = void 0;
+-const ts_deepmerge_1 = require("ts-deepmerge");
++// CYNTROLX PATCH: ts-deepmerge 7+ has no default export, only `merge`. Pinned to ts-deepmerge 8
++// (CVE-2026-12644 is fixed there) by the root override; this keeps the `.default(...)` call sites.
++const ts_deepmerge_1 = { default: require("ts-deepmerge").merge };
+ const zod_1 = require("zod");
+ function extendApi(schema, SchemaObject = {}) {
+     schema.metaOpenApi = Object.assign(schema.metaOpenApi || {}, SchemaObject);

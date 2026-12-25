@@ -21,6 +21,8 @@ declare namespace NodeJS {
     NEXT_PUBLIC_MICROSOFT_SSO_ENABLED?: 'true' | 'false';
     NEXT_PUBLIC_OIDC_SSO_ENABLED?: 'true' | 'false';
     NEXT_PUBLIC_OIDC_PROVIDER_LABEL?: string;
+    NEXT_PUBLIC_CYNTROLX_ADMIN_ONLY_AUTHORING?: 'true' | 'false';
+    CYNTROLX_SIGN_ADMIN_ONLY_AUTHORING?: string;
 
     NEXT_PRIVATE_DATABASE_URL: string;
     NEXT_PRIVATE_ENCRYPTION_KEY: string;

@@ -1,4 +1,5 @@
 import { useSession } from '@documenso/lib/client-only/providers/session';
+import { isRecipientOnlyUser } from '@documenso/lib/constants/cyntrolx-access';
 import { isPersonalLayout } from '@documenso/lib/utils/organisations';
 import { trpc } from '@documenso/trpc/react';
 import { AnimateGenericFadeInOut } from '@documenso/ui/components/animate/animate-generic-fade-in-out';
@@ -21,7 +22,10 @@ export default function SettingsProfile() {
   const { _ } = useLingui();
   const { organisations, user } = useSession();
 
-  const { data: teamEmail } = trpc.team.email.get.useQuery();
+  // CyntrolX Sign: team e-mail and account deletion are administrator matters.
+  const isRecipientOnly = isRecipientOnlyUser(user);
+
+  const { data: teamEmail } = trpc.team.email.get.useQuery(undefined, { enabled: !isRecipientOnly });
 
   const isPersonalLayoutMode = isPersonalLayout(organisations);
 
@@ -41,7 +45,7 @@ export default function SettingsProfile() {
           )}
         </AnimatePresence>
 
-        <AccountDeleteDialog />
+        {!isRecipientOnly && <AccountDeleteDialog />}
       </div>
     </div>
   );

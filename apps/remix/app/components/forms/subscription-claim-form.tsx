@@ -1,3 +1,4 @@
+import { ENTERPRISE_FEATURES_NOTICE_PATH, formatPath } from '@documenso/lib/constants/app';
 import type { TLicenseClaim } from '@documenso/lib/types/license';
 import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@documenso/lib/types/subscription';
 import { trpc } from '@documenso/trpc/react';
@@ -282,7 +283,7 @@ export const SubscriptionClaimForm = ({
                   <span>¹&nbsp;</span>
                   <Trans>Your current license does not include these features.</Trans>{' '}
                   <Link
-                    to="https://docs.documenso.com/users/licenses/enterprise-edition"
+                    to={formatPath(ENTERPRISE_FEATURES_NOTICE_PATH)}
                     target="_blank"
                     className="text-foreground underline hover:opacity-80"
                   >

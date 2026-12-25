@@ -71,4 +71,7 @@ export const createPublicEnv = () => ({
       ? 'true'
       : 'false',
   NEXT_PUBLIC_OIDC_PROVIDER_LABEL: process.env.NEXT_PRIVATE_OIDC_PROVIDER_LABEL ?? '',
+  // Derived so the UI cannot disagree with the server-side access rule.
+  NEXT_PUBLIC_CYNTROLX_ADMIN_ONLY_AUTHORING:
+    process.env.CYNTROLX_SIGN_ADMIN_ONLY_AUTHORING === 'false' ? 'false' : 'true',
 });

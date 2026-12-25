@@ -1,11 +1,12 @@
+import { SUPPORT_EMAIL } from '@documenso/lib/constants/app';
 import type { TPasswordChangeSource } from '@documenso/lib/jobs/definitions/emails/send-password-reset-success-email';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
 
-import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
+import { Body, Container, Head, Html, Link, Preview, Section, Text } from '../components';
 import { TemplateFooter } from '../template-components/template-footer';
+import { TemplateHeader } from '../template-components/template-header';
 import type { TemplateResetPasswordProps } from '../template-components/template-reset-password';
 import { TemplateResetPassword } from '../template-components/template-reset-password';
 
@@ -15,7 +16,7 @@ export type ResetPasswordTemplateProps = Partial<TemplateResetPasswordProps> & {
 
 export const ResetPasswordTemplate = ({
   userName = 'Lucas Smith',
-  userEmail = 'lucas@documenso.com',
+  userEmail = 'lucas@example.com',
   assetBaseUrl = 'http://localhost:3002',
   source = 'RESET',
 }: ResetPasswordTemplateProps) => {
@@ -27,20 +28,18 @@ export const ResetPasswordTemplate = ({
     <Html>
       <Head />
 
-      <Body className="mx-auto my-auto bg-background font-sans">
+      <Body className="mx-auto my-auto bg-canvas px-3 py-8 font-sans">
         <Preview>{_(previewText)}</Preview>
 
         <Section>
-          <Container className="mx-auto mt-8 mb-2 max-w-xl rounded-lg border border-border border-solid p-4 backdrop-blur-sm">
-            <Section>
-              <TemplateBrandingLogo assetBaseUrl={assetBaseUrl} className="mb-4 h-6" />
+          <TemplateHeader assetBaseUrl={assetBaseUrl} />
 
+          <Container className="mx-auto mb-2 max-w-xl rounded-lg border border-card-border border-solid bg-card px-8 pt-8 pb-6">
+            <Section>
               <TemplateResetPassword userName={userName} userEmail={userEmail} assetBaseUrl={assetBaseUrl} />
             </Section>
-          </Container>
 
-          <Container className="mx-auto mt-12 max-w-xl">
-            <Section>
+            <Section className="mt-6 border-0 border-card-border border-t border-solid">
               <Text className="my-4 font-semibold text-base">
                 <Trans>
                   Hi, {userName}{' '}
@@ -58,7 +57,7 @@ export const ResetPasswordTemplate = ({
                   <Text className="mt-2 text-base text-muted-foreground">
                     <Trans>
                       Didn't request a password change? We are here to help you secure your account, just{' '}
-                      <Link className="font-normal text-primary" href="mailto:hi@documenso.com">
+                      <Link className="font-normal text-primary" href={`mailto:${SUPPORT_EMAIL}`}>
                         contact us
                       </Link>
                       .
@@ -73,7 +72,7 @@ export const ResetPasswordTemplate = ({
                   <Text className="mt-2 text-base text-muted-foreground">
                     <Trans>
                       If this was you, no action is needed. If it wasn't, reset your password immediately and{' '}
-                      <Link className="font-normal text-primary" href="mailto:hi@documenso.com">
+                      <Link className="font-normal text-primary" href={`mailto:${SUPPORT_EMAIL}`}>
                         contact us
                       </Link>
                       .
@@ -83,8 +82,6 @@ export const ResetPasswordTemplate = ({
               )}
             </Section>
           </Container>
-
-          <Hr className="mx-auto mt-12 max-w-xl" />
 
           <Container className="mx-auto max-w-xl">
             <TemplateFooter isDocument={false} />

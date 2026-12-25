@@ -2,6 +2,37 @@
 const { fontFamily } = require('tailwindcss/defaultTheme');
 const { default: flattenColorPalette } = require('tailwindcss/lib/util/flattenColorPalette');
 
+const CYNTROLX_NEUTRALS = {
+  50: '#faf9fc',
+  100: '#f5f4f8',
+  200: '#e8e4ed',
+  300: '#d4cedc',
+  400: '#a8a1b3',
+  500: '#85808f',
+  600: '#696575',
+  700: '#4d4957',
+  800: '#2e2a38',
+  900: '#1f1a2b',
+  950: '#100e19',
+};
+
+// Upstream's accent was green, so `green-*` marks active, selected and success states across
+// the app. Mint is the brand's only second accent and means success and proof, so `green`
+// resolves to a mint scale (300 = mint, 700 = deep mint).
+const CYNTROLX_MINT = {
+  50: '#effbf7',
+  100: '#d8f5ec',
+  200: '#b4ebdb',
+  300: '#81dbc4',
+  400: '#5cc8ae',
+  500: '#36ad95',
+  600: '#2a8f7d',
+  700: '#247c72',
+  800: '#1f6159',
+  900: '#1b4f49',
+  950: '#0b2e2a',
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ['variant', '&:is(.dark:not(.dark-mode-disabled) *)'],
@@ -9,7 +40,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-sans)', ...fontFamily.sans],
+        sans: ['var(--font-sans)', 'Arial', ...fontFamily.sans],
         signature: ['var(--font-signature)'],
         noto: ['var(--font-noto)'],
       },
@@ -67,20 +98,30 @@ module.exports = {
           DEFAULT: 'hsl(var(--widget))',
           foreground: 'hsl(var(--widget-foreground))',
         },
+        // Palette key kept for upstream class names (`text-documenso-700`, ...); values are the CyntrolX violet scale.
         documenso: {
-          DEFAULT: '#A2E771',
-          50: '#FFFFFF',
-          100: '#FDFFFD',
-          200: '#E7F9DA',
-          300: '#D0F3B7',
-          400: '#B9ED94',
-          500: '#A2E771',
-          600: '#83DF41',
-          700: '#66C622',
-          800: '#4D9619',
-          900: '#356611',
-          950: '#284E0D',
+          DEFAULT: '#713dff',
+          50: '#f6f2ff',
+          100: '#ede5ff',
+          200: '#dccfff',
+          300: '#c4adff',
+          400: '#a785ff',
+          500: '#713dff',
+          600: '#6230e7',
+          700: '#5226c4',
+          800: '#411f9c',
+          900: '#2f1870',
+          950: '#1d0f47',
         },
+        mint: {
+          DEFAULT: 'hsl(var(--mint))',
+          deep: 'hsl(var(--mint-deep))',
+        },
+        // Upstream uses `neutral-*` and `gray-*` directly; the brand has no pure greys, so both
+        // resolve to the violet-tinted neutral scale (600 = muted text, 950 = "Black").
+        neutral: CYNTROLX_NEUTRALS,
+        gray: CYNTROLX_NEUTRALS,
+        green: CYNTROLX_MINT,
         dawn: {
           DEFAULT: '#aaa89f',
           50: '#f8f8f8',
@@ -116,6 +157,13 @@ module.exports = {
           orange: 'hsl(var(--recipient-orange))',
           yellow: 'hsl(var(--recipient-yellow))',
           pink: 'hsl(var(--recipient-pink))',
+        },
+      },
+      // `text-primary` resolves to a contrast-safe violet per theme; `bg-primary` stays #713dff.
+      textColor: {
+        primary: {
+          DEFAULT: 'hsl(var(--primary-text))',
+          foreground: 'hsl(var(--primary-foreground))',
         },
       },
       backgroundImage: {

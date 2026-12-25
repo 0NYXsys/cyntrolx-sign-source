@@ -9,6 +9,7 @@ import { Hono } from 'hono';
 
 import { AuthenticationErrorCode } from '../lib/errors/error-codes';
 import { getSession } from '../lib/utils/get-session';
+import { rejectInvalidBody } from '../lib/utils/reject-invalid-body';
 import type { HonoAuthContext } from '../types/context';
 import {
   ZDisableTwoFactorRequestSchema,
@@ -37,7 +38,7 @@ export const twoFactorRoute = new Hono<HonoAuthContext>()
   /**
    * Enable two factor authentication.
    */
-  .post('/enable', sValidator('json', ZEnableTwoFactorRequestSchema), async (c) => {
+  .post('/enable', sValidator('json', ZEnableTwoFactorRequestSchema, rejectInvalidBody), async (c) => {
     const requestMetadata = c.get('requestMetadata');
 
     const { user: sessionUser } = await getSession(c);
@@ -75,7 +76,7 @@ export const twoFactorRoute = new Hono<HonoAuthContext>()
   /**
    * Disable two factor authentication.
    */
-  .post('/disable', sValidator('json', ZDisableTwoFactorRequestSchema), async (c) => {
+  .post('/disable', sValidator('json', ZDisableTwoFactorRequestSchema, rejectInvalidBody), async (c) => {
     const requestMetadata = c.get('requestMetadata');
 
     const { user: sessionUser } = await getSession(c);
@@ -112,35 +113,39 @@ export const twoFactorRoute = new Hono<HonoAuthContext>()
   /**
    * View backup codes.
    */
-  .post('/view-recovery-codes', sValidator('json', ZViewTwoFactorRecoveryCodesRequestSchema), async (c) => {
-    const { user: sessionUser } = await getSession(c);
+  .post(
+    '/view-recovery-codes',
+    sValidator('json', ZViewTwoFactorRecoveryCodesRequestSchema, rejectInvalidBody),
+    async (c) => {
+      const { user: sessionUser } = await getSession(c);
 
-    const user = await prisma.user.findFirst({
-      where: {
-        id: sessionUser.id,
-      },
-      select: {
-        id: true,
-        email: true,
-        twoFactorEnabled: true,
-        twoFactorSecret: true,
-        twoFactorBackupCodes: true,
-      },
-    });
+      const user = await prisma.user.findFirst({
+        where: {
+          id: sessionUser.id,
+        },
+        select: {
+          id: true,
+          email: true,
+          twoFactorEnabled: true,
+          twoFactorSecret: true,
+          twoFactorBackupCodes: true,
+        },
+      });
 
-    if (!user) {
-      throw new AppError(AuthenticationErrorCode.InvalidRequest);
-    }
+      if (!user) {
+        throw new AppError(AuthenticationErrorCode.InvalidRequest);
+      }
 
-    const { token } = c.req.valid('json');
+      const { token } = c.req.valid('json');
 
-    const backupCodes = await viewBackupCodes({
-      user,
-      token,
-    });
+      const backupCodes = await viewBackupCodes({
+        user,
+        token,
+      });
 
-    return c.json({
-      success: true,
-      backupCodes,
-    });
-  });
+      return c.json({
+        success: true,
+        backupCodes,
+      });
+    },
+  );

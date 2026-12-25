@@ -1,3 +1,4 @@
+import { docsUrl } from '@documenso/lib/constants/app';
 import { DOCUMENT_VISIBILITY } from '@documenso/lib/constants/document-visibility';
 import { DocumentVisibility } from '@documenso/lib/types/document-visibility';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
@@ -88,7 +89,7 @@ export const DocumentVisibilityTooltip = () => {
 
         <p>
           <a
-            href="https://docs.documenso.com/docs/users/documents/advanced/document-visibility#examples"
+            href={docsUrl('/docs/users/documents/advanced/document-visibility#examples')}
             target="_blank"
             rel="noreferrer"
             className="text-documenso-700 hover:text-documenso-600 hover:underline"

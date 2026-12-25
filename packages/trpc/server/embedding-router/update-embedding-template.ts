@@ -4,13 +4,13 @@ import { updateEnvelope } from '@documenso/lib/server-only/envelope/update-envel
 import { setFieldsForTemplate } from '@documenso/lib/server-only/field/set-fields-for-template';
 import { setTemplateRecipients } from '@documenso/lib/server-only/recipient/set-template-recipients';
 
-import { procedure } from '../trpc';
+import { embeddingPresignProcedure } from '../trpc';
 import {
   ZUpdateEmbeddingTemplateRequestSchema,
   ZUpdateEmbeddingTemplateResponseSchema,
 } from './update-embedding-template.types';
 
-export const updateEmbeddingTemplateRoute = procedure
+export const updateEmbeddingTemplateRoute = embeddingPresignProcedure
   .input(ZUpdateEmbeddingTemplateRequestSchema)
   .output(ZUpdateEmbeddingTemplateResponseSchema)
   .mutation(async ({ input, ctx }) => {

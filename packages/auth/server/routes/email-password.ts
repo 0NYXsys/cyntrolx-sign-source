@@ -48,6 +48,7 @@ import { invalidateSessions } from '../lib/session/session';
 import { getCsrfCookie } from '../lib/session/session-cookies';
 import { onAuthorize } from '../lib/utils/authorizer';
 import { getSession } from '../lib/utils/get-session';
+import { rejectInvalidBody } from '../lib/utils/reject-invalid-body';
 import type { HonoAuthContext } from '../types/context';
 import {
   ZForgotPasswordSchema,
@@ -63,7 +64,7 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
   /**
    * Authorize endpoint.
    */
-  .post('/authorize', sValidator('json', ZSignInSchema), async (c) => {
+  .post('/authorize', sValidator('json', ZSignInSchema, rejectInvalidBody), async (c) => {
     const requestMetadata = c.get('requestMetadata');
 
     if (!isSigninEnabledForProvider('email')) {
@@ -189,7 +190,7 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
   /**
    * Signup endpoint.
    */
-  .post('/signup', sValidator('json', ZSignUpSchema), async (c) => {
+  .post('/signup', sValidator('json', ZSignUpSchema, rejectInvalidBody), async (c) => {
     const requestMetadata = c.get('requestMetadata');
 
     if (!isSignupEnabledForProvider('email')) {
@@ -248,7 +249,7 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
   /**
    * Update password endpoint.
    */
-  .post('/update-password', sValidator('json', ZUpdatePasswordSchema), async (c) => {
+  .post('/update-password', sValidator('json', ZUpdatePasswordSchema, rejectInvalidBody), async (c) => {
     const { password, currentPassword, totpCode, backupCode } = c.req.valid('json');
     const requestMetadata = c.get('requestMetadata');
 
@@ -310,7 +311,7 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
   /**
    * Verify email endpoint.
    */
-  .post('/verify-email', sValidator('json', ZVerifyEmailSchema), async (c) => {
+  .post('/verify-email', sValidator('json', ZVerifyEmailSchema, rejectInvalidBody), async (c) => {
     const requestMetadata = c.get('requestMetadata');
 
     const { token } = c.req.valid('json');
@@ -342,7 +343,7 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
   /**
    * Resend verification email endpoint.
    */
-  .post('/resend-verify-email', sValidator('json', ZResendVerifyEmailSchema), async (c) => {
+  .post('/resend-verify-email', sValidator('json', ZResendVerifyEmailSchema, rejectInvalidBody), async (c) => {
     const requestMetadata = c.get('requestMetadata');
 
     const { email } = c.req.valid('json');
@@ -372,7 +373,7 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
   /**
    * Forgot password endpoint.
    */
-  .post('/forgot-password', sValidator('json', ZForgotPasswordSchema), async (c) => {
+  .post('/forgot-password', sValidator('json', ZForgotPasswordSchema, rejectInvalidBody), async (c) => {
     const requestMetadata = c.get('requestMetadata');
 
     if (!isSigninEnabledForProvider('email')) {
@@ -409,7 +410,7 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
   /**
    * Reset password endpoint.
    */
-  .post('/reset-password', sValidator('json', ZResetPasswordSchema), async (c) => {
+  .post('/reset-password', sValidator('json', ZResetPasswordSchema, rejectInvalidBody), async (c) => {
     const requestMetadata = c.get('requestMetadata');
 
     if (!isSigninEnabledForProvider('email')) {
@@ -497,6 +498,7 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
       z.object({
         code: z.string(),
       }),
+      rejectInvalidBody,
     ),
     async (c) => {
       const requestMetadata = c.get('requestMetadata');
@@ -544,6 +546,7 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
         totpCode: z.string().trim().optional(),
         backupCode: z.string().trim().optional(),
       }),
+      rejectInvalidBody,
     ),
     async (c) => {
       const requestMetadata = c.get('requestMetadata');
@@ -589,6 +592,7 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
       z.object({
         token: z.string(),
       }),
+      rejectInvalidBody,
     ),
     async (c) => {
       const { user: sessionUser } = await getSession(c);

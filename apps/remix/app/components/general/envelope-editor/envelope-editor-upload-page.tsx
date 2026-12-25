@@ -7,6 +7,7 @@ import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/app';
 import type { TEditorEnvelope } from '@documenso/lib/types/envelope-editor';
 import { nanoid } from '@documenso/lib/universal/id';
 import { megabytesToBytes } from '@documenso/lib/universal/unit-convertions';
+import { splitFilesIntoUploadBatches } from '@documenso/lib/universal/upload/upload-batches';
 import { PRESIGNED_ENVELOPE_ITEM_ID_PREFIX } from '@documenso/lib/utils/embed-config';
 import { getEnvelopeItemPermissions } from '@documenso/lib/utils/envelope';
 import { trpc } from '@documenso/trpc/react';
@@ -27,6 +28,7 @@ import { ErrorCode as DropzoneErrorCode, type FileRejection, useDropzone } from 
 
 import { EnvelopeItemDeleteDialog } from '~/components/dialogs/envelope-item-delete-dialog';
 import { useCspNonce } from '~/utils/nonce';
+import { isPayloadTooLargeError, UPLOAD_TOO_LARGE_ERROR_MESSAGE } from '~/utils/toast-error-messages';
 
 import { EnvelopeEditorInvalidDirectTemplateAlert } from './envelope-editor-invalid-direct-template-alert';
 import { EnvelopeEditorRecipientForm } from './envelope-editor-recipient-form';
@@ -102,18 +104,10 @@ export const EnvelopeEditorUploadPage = () => {
     },
   });
 
+  // The created items are added to the envelope in `onFileDrop`, which may send
+  // several requests for one drop.
   const { mutateAsync: createEnvelopeItems, isPending: isCreatingEnvelopeItems } =
-    trpc.envelope.item.createMany.useMutation({
-      onSuccess: ({ data }) => {
-        const createdEnvelopes = data.filter(
-          (item) => !envelope.envelopeItems.find((envelopeItem) => envelopeItem.id === item.id),
-        );
-
-        setLocalEnvelope({
-          envelopeItems: [...envelope.envelopeItems, ...createdEnvelopes],
-        });
-      },
-    });
+    trpc.envelope.item.createMany.useMutation();
 
   const { mutateAsync: updateEnvelopeItems } = trpc.envelope.item.updateMany.useMutation({
     onSuccess: ({ data }) => {
@@ -212,55 +206,87 @@ export const EnvelopeEditorUploadPage = () => {
       envelopeId: envelope.id,
     } satisfies TCreateEnvelopeItemsPayload;
 
-    const formData = new FormData();
+    const existingItems = envelope.envelopeItems;
+    const createdItems: TEditorEnvelope['envelopeItems'] = [];
 
-    formData.append('payload', JSON.stringify(payload));
+    // One request carries at most one maximum-size document, so the files are
+    // sent in groups that fit, one request after another to keep their order.
+    const batches = splitFilesIntoUploadBatches(
+      newUploadingFiles.map((uploadingFile) => ({ uploadingFile, size: uploadingFile.file.size })),
+    );
 
-    for (const file of files) {
-      formData.append('files', file);
+    for (const batch of batches) {
+      const batchIds = new Set(batch.map(({ uploadingFile }) => uploadingFile.id));
+
+      const formData = new FormData();
+
+      formData.append('payload', JSON.stringify(payload));
+
+      for (const { uploadingFile } of batch) {
+        formData.append('files', uploadingFile.file);
+      }
+
+      const createPromise = createEnvelopeItems(formData);
+
+      registerPendingMutation(createPromise);
+
+      try {
+        const { data } = await createPromise;
+
+        createdItems.push(
+          ...data.filter(
+            (item) =>
+              !existingItems.some((existingItem) => existingItem.id === item.id) &&
+              !createdItems.some((createdItem) => createdItem.id === item.id),
+          ),
+        );
+
+        setLocalEnvelope({
+          envelopeItems: [...existingItems, ...createdItems],
+        });
+
+        setLocalFiles((prev) =>
+          prev
+            .filter((uploadingFile) => !batchIds.has(uploadingFile.id))
+            .concat(
+              data.map((item) => ({
+                id: item.id,
+                envelopeItemId: item.id,
+                title: item.title,
+                isUploading: false,
+                isReplacing: false,
+                isError: false,
+              })),
+            ),
+        );
+      } catch (error) {
+        console.error(error);
+
+        analytics.captureException(error, {
+          source: isEmbedded ? 'embed' : 'editor',
+          location: 'create_envelope_items',
+          envelopeId: envelope.id,
+        });
+
+        // Set error state on the files of this request.
+        setLocalFiles((prev) =>
+          prev.map((uploadingFile) =>
+            batchIds.has(uploadingFile.id) ? { ...uploadingFile, isError: true, isUploading: false } : uploadingFile,
+          ),
+        );
+
+        const fileNames = batch.map(({ uploadingFile }) => `"${uploadingFile.title}"`).join(', ');
+
+        toast({
+          title: t`Upload failed`,
+          description: isPayloadTooLargeError(error)
+            ? i18n._(UPLOAD_TOO_LARGE_ERROR_MESSAGE.description)
+            : t`We could not add ${fileNames}.`,
+          variant: 'destructive',
+          duration: 7500,
+        });
+      }
     }
-
-    const createPromise = createEnvelopeItems(formData);
-
-    registerPendingMutation(createPromise);
-
-    const { data } = await createPromise.catch((error) => {
-      console.error(error);
-
-      analytics.captureException(error, {
-        source: isEmbedded ? 'embed' : 'editor',
-        location: 'create_envelope_items',
-        envelopeId: envelope.id,
-      });
-
-      // Set error state on files in batch upload.
-      setLocalFiles((prev) =>
-        prev.map((uploadingFile) =>
-          uploadingFile.id === newUploadingFiles.find((file) => file.id === uploadingFile.id)?.id
-            ? { ...uploadingFile, isError: true, isUploading: false }
-            : uploadingFile,
-        ),
-      );
-
-      throw error;
-    });
-
-    setLocalFiles((prev) => {
-      const filteredFiles = prev.filter(
-        (uploadingFile) => uploadingFile.id !== newUploadingFiles.find((file) => file.id === uploadingFile.id)?.id,
-      );
-
-      return filteredFiles.concat(
-        data.map((item) => ({
-          id: item.id,
-          envelopeItemId: item.id,
-          title: item.title,
-          isUploading: false,
-          isReplacing: false,
-          isError: false,
-        })),
-      );
-    });
   };
 
   const onReplacePdf = async (envelopeItemId: string, file: File) => {

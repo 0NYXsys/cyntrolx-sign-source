@@ -2,6 +2,7 @@ import { prisma } from '@documenso/prisma';
 import type { JWTPayload } from 'jose';
 import { decodeJwt, jwtVerify } from 'jose';
 
+import { ADMIN_ONLY_MESSAGE, isRecipientOnlyUser } from '../../constants/cyntrolx-access';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 
 export type VerifyEmbeddingPresignTokenOptions = {
@@ -62,6 +63,7 @@ export const verifyEmbeddingPresignToken = async ({ token, scope }: VerifyEmbedd
           id: true,
           name: true,
           email: true,
+          roles: true,
         },
       },
     },
@@ -118,6 +120,15 @@ export const verifyEmbeddingPresignToken = async ({ token, scope }: VerifyEmbedd
     console.error('Error verifying JWT token:', error);
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: 'Failed to verify presign token',
+    });
+  }
+
+  // Presign tokens act with the API token owner's authority, which is
+  // authoring: reserved for platform administrators.
+  if (isRecipientOnlyUser(apiToken.user)) {
+    throw new AppError(AppErrorCode.FORBIDDEN, {
+      message: ADMIN_ONLY_MESSAGE,
+      statusCode: 403,
     });
   }
 

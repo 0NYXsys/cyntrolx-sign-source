@@ -1,74 +1,70 @@
-<img src="https://github.com/documenso/documenso/assets/13398220/a643571f-0239-46a6-a73e-6bef38d1228b" alt="Documenso Logo">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg">
+    <img src=".github/assets/logo-light.svg" alt="CyntrolX Sign" width="420">
+  </picture>
+</p>
 
 <p align="center" style="margin-top: 20px">
   <p align="center">
-  The Open Source DocuSign Alternative.
+  Sign the document. Prove the signature.
   <br>
-    <a href="https://documenso.com"><strong>Learn more »</strong></a>
+    <a href="https://cyntrolx.com"><strong>Learn more »</strong></a>
     <br />
     <br />
-    <a href="https://documen.so/discord">Discord</a>
+    <a href="https://cyntrolx.com">Website</a>
     ·
-    <a href="https://documenso.com">Website</a>
+    <a href="https://cyntrolx.com/docs">Documentation</a>
     ·
-    <a href="https://docs.documenso.com">Documentation</a>
+    <a href="https://github.com/cyntrolx/cyntrolx-sign/issues">Issues</a>
     ·
-    <a href="https://github.com/documenso/documenso/issues">Issues</a>
+    <a href="https://github.com/cyntrolx/cyntrolx-sign/releases">Releases</a>
     ·
-    <a href="https://documen.so/live">Upcoming Releases</a>
+    <a href="https://trust.cyntrolx.com">Trust Center</a>
     ·
-    <a href="https://documen.so/roadmap">Roadmap</a>
+    <a href="https://cyntrolx.com/contact">Contact</a>
   </p>
 </p>
 
-<p align="center">
-   <a href="https://documen.so/discord"><img src="https://img.shields.io/badge/Discord-documen.so/discord-%235865F2" alt="Join Documenso on Discord"></a>
-   <a href="https://github.com/documenso/documenso/stargazers"><img src="https://img.shields.io/github/stars/documenso/documenso" alt="Github Stars"></a>
-   <a href="https://github.com/documenso/documenso/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-AGPLv3-purple" alt="License"></a>
-   <a href="https://github.com/documenso/documenso/pulse"><img src="https://img.shields.io/github/commit-activity/m/documenso/documenso" alt="Commits-per-month"></a>
-   <a href="https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/documenso/documenso">
-   <img alt="open in devcontainer" src="https://img.shields.io/static/v1?label=Dev%20Containers&message=Enabled&color=blue&logo=visualstudiocode" />
-   </a>
-   <a href="CODE_OF_CONDUCT.md"><img src="https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg" alt="Contributor Covenant"></a>
-</p>
 
+<!-- Product screenshot: add .github/assets/preview.png and uncomment.
 <div align="center">
-  <img src="https://github.com/documenso/documenso/assets/13398220/d96ed533-6f34-4a97-be9b-442bdb189c69" style="width: 80%;" />
+  <img src=".github/assets/preview.png" alt="CyntrolX Sign documents dashboard" style="width: 80%;" />
 </div>
+-->
 
-## About Documenso
+## About CyntrolX Sign
 
-Signing documents digitally should be fast and easy and should be the best practice for every document signed worldwide. This is technically quite easy today, but it also introduces a new party to every signature: The signing tool providers. While this is not a problem in itself, it should make us think about how we want these providers of trust to work. Documenso aims to be the world's most trusted document-signing tool. This trust is built by empowering you to self-host Documenso and review how it works under the hood.
+Signing a document digitally should be fast, verifiable and the default for every agreement. The signature itself is easy. Trust is the hard part: every e-signature adds a provider to your chain of custody, and that provider decides how your documents, identities and audit trails are handled.
 
-Join us in creating the next generation of open trust infrastructure.
+CyntrolX Sign makes that provider inspectable. Self-host the full signing pipeline, read every line of code that touches your documents, and give auditors evidence instead of assurances: a sealed PDF, a signer audit trail and a certificate you can verify independently.
 
+Products + practitioners. One connected security practice.
+
+<!--
 ## Recognition
 
-<p align="center">
-  <a href="https://www.producthunt.com/posts/documenso?utm_source=badge-top-post-badge&utm_medium=badge&utm_souce=badge-documenso" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/top-post-badge.svg?post_id=395047&theme=light&period=daily" alt="Documenso - The&#0032;open&#0032;source&#0032;DocuSign&#0032;alternative | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" /></a>
-  <a href="https://www.producthunt.com/posts/documenso?utm_source=badge-featured&utm_medium=badge&utm_souce=badge-documenso" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=395047&theme=light" alt="Documenso - The&#0032;Open&#0032;Source&#0032;DocuSign&#0032;Alternative&#0046; | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" /></a>
-</p>
+Add award or launch badges here once they exist.
+-->
 
-## Community and Next Steps 🎯
+## Community and next steps
 
-- Try Documenso by self-hosting it or signing up at [documenso.com](https://documenso.com).
-- Tell us what you think in the [Discussions](https://github.com/documenso/documenso/discussions).
-- Join the [Discord server](https://documen.so/discord) for any questions and getting to know other community members.
-- ⭐ the repository to help us raise awareness.
-- Open detailed [issues](https://github.com/documenso/documenso/issues) to report bugs or propose features.
+- Try CyntrolX Sign by self-hosting it or by talking to us at [cyntrolx.com](https://cyntrolx.com/contact).
+- Tell us what you think in [Discussions](https://github.com/cyntrolx/cyntrolx-sign/discussions).
+- Star the repository to help others find it.
+- Open detailed [issues](https://github.com/cyntrolx/cyntrolx-sign/issues) to report bugs or propose features.
 
 ## Contributing
 
-> **Note**: We no longer accept external pull requests, aside from a small group of trusted contributors we reach out to directly. The best way to contribute is through detailed issues. Read [Why We're Pausing External Pull Requests](https://documenso.com/blog/why-we-re-pausing-external-pull-requests) for the reasoning.
-
-- Documenso stays open source. You can read, audit, run, and fork the code.
-- To report issues or propose changes, see our [contribution guide](https://github.com/documenso/documenso/blob/main/CONTRIBUTING.md).
+- CyntrolX Sign is open source. You can read, audit, run and fork the code.
+- To report issues or propose changes, read the [contribution guide](https://github.com/cyntrolx/cyntrolx-sign/blob/main/CONTRIBUTING.md).
+- For larger changes, open an issue first so scope and ownership are agreed before code is written.
 
 ## Contact us
 
-Contact us if you are interested in our Enterprise plan for large organizations that need extra flexibility and control.
+Contact us if you need the Enterprise plan: SSO, data residency, air-gapped deployment, or an expert-led rollout for regulated environments.
 
-<a href="https://cal.com/timurercan/enterprise-customers?utm_source=banner&utm_campaign=oss"><img alt="Book us with Cal.com" src="https://cal.com/book-with-cal-dark.svg" /></a>
+<a href="https://cyntrolx.com/contact?interest=CyntrolX%20Sign"><img alt="Talk to an expert" src="https://img.shields.io/badge/Talk%20to%20an%20expert-%E2%86%97-713dff?style=for-the-badge" /></a>
 
 ## Tech Stack
 
@@ -76,11 +72,6 @@ Contact us if you are interested in our Enterprise plan for large organizations 
   <a href="https://www.typescriptlang.org"><img src="https://shields.io/badge/TypeScript-3178C6?logo=TypeScript&logoColor=FFF&style=flat-square" alt="TypeScript"></a>
   <a href="https://prisma.io"><img width="122" height="20" src="http://made-with.prisma.io/indigo.svg" alt="Made with Prisma" /></a>
   <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/tailwindcss-0F172A?&logo=tailwindcss" alt="Tailwind CSS"></a>
-  <a href=""><img src="" alt=""></a>
-  <a href=""><img src="" alt=""></a>
-  <a href=""><img src="" alt=""></a>
-  <a href=""><img src="" alt=""></a>
-  <a href=""><img src="" alt=""></a>
 </p>
 
 - [TypeScript](https://www.typescriptlang.org/) - Language
@@ -99,41 +90,35 @@ Contact us if you are interested in our Enterprise plan for large organizations 
 - [Biome](https://biomejs.dev/) - Linting & Formatting
 - [Playwright](https://playwright.dev/) - E2E Testing
 
-<!-- - Support for [opensignpdf (requires Java on server)](https://github.com/open-pdf-sign) is currently planned. -->
-
 ## Local Development
 
 ### Requirements
 
-To run Documenso locally, you will need
+To run CyntrolX Sign locally, you will need
 
 - Node.js (v24 or above)
-- Postgres SQL Database
+- PostgreSQL database
 - Docker (optional)
 
 ### Developer Quickstart
 
-> **Note**: This is a quickstart for developers. It assumes that you have both [docker](https://docs.docker.com/get-docker/) and [docker-compose](https://docs.docker.com/compose/) installed on your machine.
+> **Note**: This quickstart assumes you have [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/) installed.
 
-Want to get up and running quickly? Follow these steps:
-
-1. [Fork this repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks) to your GitHub account.
-
-After forking the repository, clone it to your local device by using the following command:
+1. [Fork this repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks) to your GitHub account, then clone it:
 
 ```sh
-git clone https://github.com/<your-username>/documenso
+git clone https://github.com/<your-username>/cyntrolx-sign
 ```
 
-2. Set up your `.env` file using the recommendations in the `.env.example` file. Alternatively, just run `cp .env.example .env` to get started with our handpicked defaults.
+2. Set up your `.env` file using the recommendations in `.env.example`, or run `cp .env.example .env` to start with the defaults.
 
 3. Run `npm run dx` in the root directory
 
-   - This will spin up a postgres database and inbucket mailserver in a docker container.
+   - This starts a Postgres database and an Inbucket mail server in Docker.
 
 4. Run `npm run dev` in the root directory
 
-5. Want it even faster? Just use
+5. Want it even faster? Use
 
 ```sh
 npm run d
@@ -146,106 +131,92 @@ npm run d
 3. **Database Connection Details**
 
    - **Port**: 54320
-   - **Connection**: Use your favorite database client to connect using the provided port.
+   - **Connection**: Use your preferred database client with the port above.
 
 ## Developer Setup
 
 ### Manual Setup
 
-Follow the [manual setup guide](https://docs.documenso.com/docs/developers/local-development/manual) to configure Documenso on your local machine.
+Follow the [manual setup guide](https://cyntrolx.com/docs) to configure CyntrolX Sign on your local machine.
 
 ### Run in Gitpod
 
-- Click below to launch a ready-to-use Gitpod workspace in your browser.
-
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/documenso/documenso)
+[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/cyntrolx/cyntrolx-sign)
 
 ### Run in DevContainer
 
-We support DevContainers for VSCode. [Click here to get started.](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/documenso/documenso)
+We support DevContainers for VS Code. [Click here to get started.](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/cyntrolx/cyntrolx-sign)
 
+<!--
 ### Video walkthrough
 
-If you're a visual learner and prefer to watch a video walkthrough of setting up Documenso locally, check out this video:
-
-[![Watch the video](https://img.youtube.com/vi/Y0ppIQrEnZs/hqdefault.jpg)](https://youtu.be/Y0ppIQrEnZs)
+Add a setup walkthrough video link here.
+-->
 
 ## Docker
 
-We provide official Docker images on [DockerHub](https://hub.docker.com/r/documenso/documenso) and [GitHub Container Registry](https://ghcr.io/documenso/documenso).
+Official images are published to [GitHub Container Registry](https://ghcr.io/cyntrolx/cyntrolx-sign) and [Docker Hub](https://hub.docker.com/r/cyntrolx/cyntrolx-sign).
 
-For setup instructions, see the [Docker Deployment](https://docs.documenso.com/docs/self-hosting/deployment/docker) and [Docker Compose](https://docs.documenso.com/docs/self-hosting/deployment/docker-compose) guides.
+For setup instructions, see the Docker and Docker Compose guides in the [documentation](https://cyntrolx.com/docs).
 
 ## Self Hosting
 
-We support a variety of deployment methods including Docker, Docker Compose, Railway, Kubernetes, and manual deployment.
+We support Docker, Docker Compose, Kubernetes, manual deployment and air-gapped installs.
 
-For full instructions, requirements, and configuration details, see the [Self Hosting documentation](https://docs.documenso.com/docs/self-hosting).
+For requirements and configuration details, see the [self-hosting documentation](https://cyntrolx.com/docs).
 
 ### One-Click Deploys
 
 > [!NOTE]
-> Want to see another provider listed here? Please [open a provider request](https://github.com/documenso/documenso/issues/new?template=deploy-provider-request.yml) instead of a PR so the community can signal interest. PRs adding deploy badges without a prior issue will be closed.
+> Want another provider listed here? [Open an issue](https://github.com/cyntrolx/cyntrolx-sign/issues/new) so the community can signal interest.
 
 <table>
   <tr>
     <td align="center" width="200">
-      <a href="https://railway.com/deploy/DjrRRX?referralCode=EZR3s0&utm_medium=integration&utm_source=template&utm_campaign=generic">
-        <img src="https://railway.com/button.svg" alt="Deploy on Railway" height="40" />
-      </a>
-    </td>
-    <td align="center" width="200">
-      <a href="https://render.com/deploy?repo=https://github.com/documenso/documenso">
+      <a href="https://render.com/deploy?repo=https://github.com/cyntrolx/cyntrolx-sign">
         <img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" height="40" />
       </a>
     </td>
     <td align="center" width="200">
-      <a href="https://app.koyeb.com/deploy?type=git&repository=github.com/documenso/documenso&branch=main&name=documenso-app&builder=dockerfile&dockerfile=/docker/Dockerfile">
+      <a href="https://app.koyeb.com/deploy?type=git&repository=github.com/cyntrolx/cyntrolx-sign&branch=main&name=cyntrolx-sign&builder=dockerfile&dockerfile=/docker/Dockerfile">
         <img src="https://www.koyeb.com/static/images/deploy/button.svg" alt="Deploy to Koyeb" height="40" />
       </a>
     </td>
-  </tr>
-  <tr>
-    <td align="center" width="200">
-      <a href="https://elest.io/open-source/documenso">
-        <img src="https://elest.io/images/logos/deploy-to-elestio-btn.png" alt="Deploy on Elestio" height="40" />
-      </a>
-    </td>
-    <td align="center" width="200"></td>
-    <td align="center" width="200"></td>
   </tr>
 </table>
 
 ## Security
 
-If you believe you have found a security vulnerability in Documenso, please report it through our [Security Policy](https://github.com/documenso/documenso/security/policy). We prioritize private reports via [GitHub Security Advisories](https://github.com/documenso/documenso/security/advisories/new). See [SECURITY.md](./SECURITY.md) for scope and details.
+If you believe you have found a security vulnerability in CyntrolX Sign, report it privately through [GitHub Security Advisories](https://github.com/cyntrolx/cyntrolx-sign/security/advisories/new). See [SECURITY.md](./SECURITY.md) for scope, and the [CyntrolX Trust Center](https://trust.cyntrolx.com) for our security posture and evidence.
 
 ## Troubleshooting
 
-For troubleshooting self-hosted deployments, see the [Troubleshooting guide](https://docs.documenso.com/docs/self-hosting/maintenance/troubleshooting) and [Tips & Common Pitfalls](https://docs.documenso.com/docs/self-hosting/getting-started/tips).
+For self-hosted deployments, see the troubleshooting guide in the [documentation](https://cyntrolx.com/docs).
 
 ### I'm not receiving any emails when using the developer quickstart.
 
-When using the developer quickstart, an [Inbucket](https://inbucket.org/) server will be spun up in a docker container that will store all outgoing emails locally for you to view.
+The developer quickstart runs an [Inbucket](https://inbucket.org/) server in Docker that stores all outgoing email locally.
 
-The Web UI can be found at http://localhost:9000, while the SMTP port will be on localhost:2500.
+The web UI is at http://localhost:9000 and the SMTP port is localhost:2500.
 
 ### I can't see environment variables in my package scripts.
 
-Wrap your package script with the `with:env` script like such:
+Wrap your package script with the `with:env` script:
 
 ```
 npm run with:env -- npm run myscript
 ```
 
-The same can be done when using `npx` for one of the bin scripts:
+The same works with `npx` for bin scripts:
 
 ```
 npm run with:env -- npx myscript
 ```
 
-This will load environment variables from your `.env` and `.env.local` files.
+This loads environment variables from your `.env` and `.env.local` files.
 
+<!--
 ## Repo Activity
 
-![Repository Activity](https://repobeats.axiom.co/api/embed/622a2e9aa709696f7226304b5b7178a5741b3868.svg)
+Generate an embed at https://repobeats.axiom.co for this repository and paste it here.
+-->

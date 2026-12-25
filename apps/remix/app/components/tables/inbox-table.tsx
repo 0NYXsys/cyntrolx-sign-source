@@ -29,7 +29,12 @@ import { StackAvatarsWithTooltip } from '../general/stack-avatars-with-tooltip';
 
 type DocumentsTableRow = TFindInboxResponse['data'][number];
 
-export const InboxTable = () => {
+export type InboxTableProps = {
+  /** CyntrolX Sign: the empty state for users who only receive documents. */
+  isRecipientOnly?: boolean;
+};
+
+export const InboxTable = ({ isRecipientOnly = false }: InboxTableProps) => {
   const { _, i18n } = useLingui();
 
   const team = useOptionalCurrentTeam();
@@ -130,7 +135,7 @@ export const InboxTable = () => {
         emptyState={
           <div className="flex h-60 flex-col items-center justify-center gap-y-4 text-muted-foreground/60">
             <p>
-              {match({ hasSearchQuery, status })
+              {match({ hasSearchQuery, status, isRecipientOnly })
                 .with({ hasSearchQuery: true }, () => <Trans>No documents match your search</Trans>)
                 .with({ status: DocumentStatusEnum.COMPLETED }, () => (
                   <Trans>Documents that you have completed will appear here</Trans>
@@ -140,6 +145,12 @@ export const InboxTable = () => {
                 ))
                 .with({ status: DocumentStatusEnum.CANCELLED }, () => (
                   <Trans>Documents that have been cancelled will appear here</Trans>
+                ))
+                .with({ isRecipientOnly: true }, () => (
+                  <Trans>
+                    No documents yet. Documents are sent to you by CyntrolX; when one arrives it appears here for you to
+                    sign.
+                  </Trans>
                 ))
                 .otherwise(() => (
                   <Trans>Documents that require your attention will appear here</Trans>

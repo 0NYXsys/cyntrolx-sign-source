@@ -3,11 +3,11 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { RecipientRole } from '@prisma/client';
 
-import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
+import { Body, Container, Head, Html, Preview, Section, Text } from '../components';
 import { TemplateCustomMessageBody } from '../template-components/template-custom-message-body';
 import { TemplateDocumentReminder } from '../template-components/template-document-reminder';
 import { TemplateFooter } from '../template-components/template-footer';
+import { TemplateHeader } from '../template-components/template-header';
 import { TemplateNewAccountWarning } from '../template-components/template-new-account-warning';
 
 export type DocumentReminderEmailTemplateProps = {
@@ -24,7 +24,7 @@ export type DocumentReminderEmailTemplateProps = {
 export const DocumentReminderEmailTemplate = ({
   recipientName = 'John Doe',
   documentName = 'Open Source Pledge.pdf',
-  signDocumentLink = 'https://documenso.com',
+  signDocumentLink = 'https://sign.example.com',
   assetBaseUrl = 'http://localhost:3002',
   customBody,
   role = RecipientRole.SIGNER,
@@ -41,7 +41,7 @@ export const DocumentReminderEmailTemplate = ({
     <Html>
       <Head />
 
-      <Body className="mx-auto my-auto bg-background font-sans">
+      <Body className="mx-auto my-auto bg-canvas px-3 py-8 font-sans">
         <Preview>{_(previewText)}</Preview>
 
         <Section>
@@ -49,10 +49,10 @@ export const DocumentReminderEmailTemplate = ({
             <TemplateNewAccountWarning senderEmail={newAccountWarningSenderEmail} reportUrl={reportUrl} />
           )}
 
-          <Container className="mx-auto mt-8 mb-2 max-w-xl rounded-lg border border-border border-solid p-4 backdrop-blur-sm">
-            <Section>
-              <TemplateBrandingLogo assetBaseUrl={assetBaseUrl} className="mb-4 h-6" />
+          <TemplateHeader assetBaseUrl={assetBaseUrl} />
 
+          <Container className="mx-auto mb-2 max-w-xl rounded-lg border border-card-border border-solid bg-card px-8 pt-8 pb-6">
+            <Section>
               <TemplateDocumentReminder
                 recipientName={recipientName}
                 documentName={documentName}
@@ -61,19 +61,15 @@ export const DocumentReminderEmailTemplate = ({
                 role={role}
               />
             </Section>
-          </Container>
 
-          {customBody && (
-            <Container className="mx-auto mt-12 max-w-xl">
-              <Section>
+            {customBody && (
+              <Section className="mt-6 border-0 border-card-border border-t border-solid">
                 <Text className="mt-2 text-base text-muted-foreground">
                   <TemplateCustomMessageBody text={customBody} />
                 </Text>
               </Section>
-            </Container>
-          )}
-
-          <Hr className="mx-auto mt-12 max-w-xl" />
+            )}
+          </Container>
 
           <Container className="mx-auto max-w-xl">
             <TemplateFooter reportUrl={reportUrl} />

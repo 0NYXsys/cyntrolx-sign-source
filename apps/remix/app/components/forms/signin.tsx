@@ -63,6 +63,7 @@ export type SignInFormProps = {
   isGoogleSSOEnabled?: boolean;
   isMicrosoftSSOEnabled?: boolean;
   isOIDCSSOEnabled?: boolean;
+  isPasskeySigninEnabled?: boolean;
   oidcProviderLabel?: string;
   returnTo?: string;
 
@@ -79,6 +80,7 @@ export const SignInForm = ({
   isGoogleSSOEnabled,
   isMicrosoftSSOEnabled,
   isOIDCSSOEnabled,
+  isPasskeySigninEnabled = true,
   oidcProviderLabel,
   returnTo,
   hideForgotPassword = false,
@@ -94,6 +96,9 @@ export const SignInForm = ({
   const [twoFactorAuthenticationMethod, setTwoFactorAuthenticationMethod] = useState<'totp' | 'backup'>('totp');
 
   const hasSocialAuthEnabled = isGoogleSSOEnabled || isMicrosoftSSOEnabled || isOIDCSSOEnabled;
+  const isOIDCTheOnlyMethod =
+    isOIDCSSOEnabled && !isEmailPasswordSigninEnabled && !isGoogleSSOEnabled && !isMicrosoftSSOEnabled;
+  const oidcLabel = oidcProviderLabel || 'OIDC';
 
   const turnstileSiteKey = env('NEXT_PUBLIC_TURNSTILE_SITE_KEY');
   const turnstileRef = useRef<TurnstileInstance>(null);
@@ -450,28 +455,40 @@ export const SignInForm = ({
             <Button
               type="button"
               size="lg"
-              variant="outline"
-              className="border bg-background text-muted-foreground"
+              variant={isOIDCTheOnlyMethod ? 'default' : 'outline'}
+              className={
+                isOIDCTheOnlyMethod
+                  ? 'h-12 rounded-[7px] bg-[#713dff] px-5 font-medium text-[15px] text-white hover:bg-[#6230e7] focus-visible:ring-[#5b2fc4] dark:focus-visible:ring-[#b59cf0]'
+                  : 'border bg-background text-muted-foreground'
+              }
               disabled={isSubmitting}
               onClick={onSignInWithOIDCClick}
             >
-              <FaIdCardClip className="mr-2 h-5 w-5" />
-              {oidcProviderLabel || 'OIDC'}
+              {isOIDCTheOnlyMethod ? (
+                <Trans>Continue with {oidcLabel}</Trans>
+              ) : (
+                <>
+                  <FaIdCardClip className="mr-2 h-5 w-5" />
+                  {oidcLabel}
+                </>
+              )}
             </Button>
           )}
 
-          <Button
-            type="button"
-            size="lg"
-            variant="outline"
-            disabled={isSubmitting}
-            loading={isPasskeyLoading}
-            className="border bg-background text-muted-foreground"
-            onClick={onSignInWithPasskey}
-          >
-            {!isPasskeyLoading && <KeyRoundIcon className="mr-1 -ml-1 h-5 w-5" />}
-            <Trans>Passkey</Trans>
-          </Button>
+          {isPasskeySigninEnabled && (
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              disabled={isSubmitting}
+              loading={isPasskeyLoading}
+              className="border bg-background text-muted-foreground"
+              onClick={onSignInWithPasskey}
+            >
+              {!isPasskeyLoading && <KeyRoundIcon className="mr-1 -ml-1 h-5 w-5" />}
+              <Trans>Passkey</Trans>
+            </Button>
+          )}
         </fieldset>
       </form>
 

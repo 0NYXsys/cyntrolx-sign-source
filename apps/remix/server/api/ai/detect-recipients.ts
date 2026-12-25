@@ -1,4 +1,5 @@
 import { getSession } from '@documenso/auth/server/lib/utils/get-session';
+import { rejectInvalidBody } from '@documenso/auth/server/lib/utils/reject-invalid-body';
 import { IS_AI_FEATURES_CONFIGURED } from '@documenso/lib/constants/app';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { detectRecipientsFromEnvelope } from '@documenso/lib/server-only/ai/envelope/detect-recipients';
@@ -14,7 +15,7 @@ const KEEPALIVE_INTERVAL_MS = 5000;
 
 export const detectRecipientsRoute = new Hono<HonoEnv>().post(
   '/',
-  sValidator('json', ZDetectRecipientsRequestSchema),
+  sValidator('json', ZDetectRecipientsRequestSchema, rejectInvalidBody),
   async (c) => {
     const logger = c.get('logger');
 

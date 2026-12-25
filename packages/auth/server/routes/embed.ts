@@ -42,6 +42,7 @@ import {
 import { getOptionalSession } from '../lib/utils/get-session';
 import { handleOAuthAuthorizeUrl } from '../lib/utils/handle-oauth-authorize-url';
 import { isEqualSecret } from '../lib/utils/is-equal-secret';
+import { rejectInvalidBody } from '../lib/utils/reject-invalid-body';
 import type { HonoAuthContext } from '../types/context';
 
 const CSC_OAUTH_AUTHORIZE_PATH = '/api/csc/oauth/authorize';
@@ -80,17 +81,6 @@ const recordEmbedSessionHandoff = async (
 
       return false;
     });
-};
-
-// Throw instead of letting `sValidator` reply with the raw Zod result, so
-// validation failures hit `onError` and share the `AppError` response shape.
-const rejectInvalidBody: Parameters<typeof sValidator>[2] = (result) => {
-  if (!result.success) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Invalid request body',
-      statusCode: 400,
-    });
-  }
 };
 
 export const embedRoute = new Hono<HonoAuthContext>()
